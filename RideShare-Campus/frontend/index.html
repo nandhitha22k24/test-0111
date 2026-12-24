@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RideShare Campus - Share the ride, split the cost</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/">
+      <span class="brand-mark" data-icon="car"></span>
+      <span class="brand-name">RideShare <em>Campus</em></span>
+    </a>
+    <nav class="nav" id="mainNav">
+      <a href="#rides">Find rides</a>
+      <a href="#offer">Offer a ride</a>
+      <a href="#how">How it works</a>
+      <a href="/pages/dashboard.html" id="dashboardLink" class="hidden">Dashboard</a>
+    </nav>
+    <div class="auth-actions" id="authActions">
+      <a class="btn btn-ghost" href="/pages/login.html">Log in</a>
+      <a class="btn btn-primary" href="/pages/register.html">Sign up</a>
+    </div>
+    <div class="auth-actions hidden" id="userActions">
+      <span class="user-pill"><span class="avatar" id="userAvatar">S</span><span id="userPill"></span></span>
+      <a class="btn btn-primary btn-sm" href="/pages/dashboard.html">Dashboard</a>
+      <button class="btn btn-ghost btn-sm" id="logoutBtn" data-icon="logout"></button>
+    </div>
+    <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation" data-icon="menu"></button>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-inner">
+        <div class="hero-copy">
+          <span class="eyebrow"><span class="icon" data-icon="spark"></span> Built for campus life</span>
+          <h1>Share the ride.<br><span class="accent">Split the cost.</span></h1>
+          <p class="lead">RideShare Campus connects students heading the same way. Find a seat, offer your spare ones, and make every commute simpler, safer, and more affordable.</p>
+          <div class="hero-cta">
+            <a class="btn btn-blue" href="#rides"><span class="icon" data-icon="search"></span> Browse rides</a>
+            <a class="btn btn-light" href="/pages/register.html">Create an account</a>
+          </div>
+          <div class="hero-stats">
+            <div class="stat"><span class="stat-num">3</span><span class="stat-label">steps to ride</span></div>
+            <div class="stat"><span class="stat-num">100%</span><span class="stat-label">student verified</span></div>
+            <div class="stat"><span class="stat-num">1</span><span class="stat-label">campus community</span></div>
+          </div>
+        </div>
+
+        <div class="search-card" id="search">
+          <div class="card-head">
+            <span class="card-head-icon" data-icon="search"></span>
+            <div>
+              <h2>Find your ride</h2>
+              <p>Search trips shared by fellow students</p>
+            </div>
+          </div>
+          <form id="searchForm" class="search-form">
+            <label>
+              <span>Pickup location</span>
+              <div class="input-wrap"><span class="icon" data-icon="pin"></span><input type="text" id="searchOrigin" placeholder="e.g. North Gate" /></div>
+            </label>
+            <label>
+              <span>Destination</span>
+              <div class="input-wrap"><span class="icon" data-icon="flag"></span><input type="text" id="searchDestination" placeholder="e.g. Main Campus" /></div>
+            </label>
+            <label>
+              <span>Travel date</span>
+              <div class="input-wrap"><span class="icon" data-icon="calendar"></span><input type="date" id="searchDate" /></div>
+            </label>
+            <button type="submit" class="btn btn-primary btn-block"><span class="icon" data-icon="search"></span> Find available rides</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="rides">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow"><span class="icon" data-icon="car"></span> Available now</span>
+          <h2>Rides heading out</h2>
+          <p class="section-sub">Live seats shared by students on your campus</p>
+        </div>
+        <button class="btn btn-outline btn-sm" id="refreshRides"><span class="icon" data-icon="refresh"></span> Refresh</button>
+      </div>
+      <div id="ridesList" class="rides-grid">
+        <div class="empty-state" id="ridesEmpty">
+          <span class="empty-icon" data-icon="car"></span>
+          <h3>No rides yet</h3>
+          <p>Be the first to offer a ride to your campus community.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="feature-band" id="offer">
+      <div class="feature-layout">
+        <div class="feature-copy">
+          <span class="eyebrow"><span class="icon" data-icon="users"></span> For drivers</span>
+          <h2>Got empty seats?<br>Bring someone along.</h2>
+          <p>Post your trip in under a minute. Set your route, pick a time, and let fellow students hop in and share the cost.</p>
+          <ul class="checklist">
+            <li><span class="check" data-icon="check"></span> You decide the route and price</li>
+            <li><span class="check" data-icon="check"></span> See who's riding with you</li>
+            <li><span class="check" data-icon="check"></span> Edit or cancel anytime</li>
+          </ul>
+        </div>
+        <div class="search-card">
+          <div class="card-head">
+            <span class="card-head-icon" data-icon="plus"></span>
+            <div>
+              <h2>Offer a ride</h2>
+              <p>Put your spare seats to good use</p>
+            </div>
+          </div>
+          <form id="offerForm" class="search-form">
+            <label><span>From</span><input type="text" id="offerOrigin" required placeholder="Starting point" /></label>
+            <label><span>To</span><input type="text" id="offerDestination" required placeholder="Destination" /></label>
+            <label><span>Departure</span><input type="datetime-local" id="offerTime" required /></label>
+            <div class="form-row">
+              <label><span>Seats available</span><input type="number" id="offerSeats" min="1" max="8" value="2" required /></label>
+              <label><span>Price per seat (₹)</span><input type="number" id="offerPrice" min="0" value="0" required /></label>
+            </div>
+            <label><span>Notes (optional)</span><input type="text" id="offerNotes" placeholder="Landmark or pickup details..." /></label>
+            <p class="form-msg" id="offerMsg"></p>
+            <button type="submit" class="btn btn-blue btn-block"><span class="icon" data-icon="plus"></span> Post ride</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="how">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow"><span class="icon" data-icon="shieldCheck"></span> Simple &amp; secure</span>
+          <h2>How it works</h2>
+          <p class="section-sub">Three easy steps to your next campus ride</p>
+        </div>
+      </div>
+      <div class="steps-grid">
+        <article class="step-card">
+          <span class="step-num">01</span>
+          <h3>Create your account</h3>
+          <p>Sign up with your campus email and join the student ride-sharing community.</p>
+        </article>
+        <article class="step-card">
+          <span class="step-num">02</span>
+          <h3>Find or post a ride</h3>
+          <p>Search by route and date, or share your own trip with available seats.</p>
+        </article>
+        <article class="step-card">
+          <span class="step-num">03</span>
+          <h3>Book and ride together</h3>
+          <p>Reserve your seat, coordinate pickup, and split the cost with your driver.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span class="brand-mark" data-icon="car"></span>
+        <span>RideShare Campus</span>
+      </div>
+      <p class="footer-note">A student-to-student ride sharing platform. Ride safe, ride together.</p>
+      <p class="footer-meta">© 2026 RideShare Campus</p>
+    </div>
+  </footer>
+
+  <script src="/js/icons.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/main.js"></script>
+</body>
+</html>

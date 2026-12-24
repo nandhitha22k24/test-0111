@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign up - RideShare Campus</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/">
+      <span class="brand-mark" data-icon="car"></span>
+      <span class="brand-name">RideShare <em>Campus</em></span>
+    </a>
+    <div class="auth-actions">
+      <a class="btn btn-ghost" href="/">Home</a>
+      <a class="btn btn-outline btn-sm" href="/pages/login.html">Log in</a>
+    </div>
+  </header>
+
+  <main class="auth-shell">
+    <section class="auth-visual">
+      <span class="eyebrow"><span class="icon" data-icon="spark"></span> Join the community</span>
+      <h2>Smarter commutes start with the students around you.</h2>
+      <p>Create a free account to share rides, split travel costs, and make getting around campus easier for everyone.</p>
+      <ul class="auth-points">
+        <li><span class="check" data-icon="check"></span> Book a seat in seconds</li>
+        <li><span class="check" data-icon="check"></span> Post trips with spare seats</li>
+        <li><span class="check" data-icon="check"></span> Manage everything from your dashboard</li>
+      </ul>
+    </section>
+
+    <section class="auth-form-side">
+      <div class="auth-card">
+        <span class="eyebrow"><span class="icon" data-icon="users"></span> New account</span>
+        <h1>Create account</h1>
+        <p class="auth-sub">Get started with your campus community.</p>
+        <form id="registerForm" class="search-form">
+          <label>
+            <span>Full name</span>
+            <div class="input-wrap"><span class="icon" data-icon="user"></span><input type="text" id="name" required placeholder="Your full name" autocomplete="name" /></div>
+          </label>
+          <label>
+            <span>Email address</span>
+            <div class="input-wrap"><span class="icon" data-icon="user"></span><input type="email" id="email" required placeholder="you@campus.edu" autocomplete="email" /></div>
+          </label>
+          <label>
+            <span>Phone (optional)</span>
+            <div class="input-wrap"><span class="icon" data-icon="shield"></span><input type="tel" id="phone" placeholder="For ride coordination" autocomplete="tel" /></div>
+          </label>
+          <label>
+            <span>Password</span>
+            <div class="input-wrap"><span class="icon" data-icon="shield"></span><input type="password" id="password" required minlength="6" placeholder="At least 6 characters" autocomplete="new-password" /></div>
+          </label>
+          <p class="form-msg" id="formMsg"></p>
+          <button type="submit" class="btn btn-primary btn-block" id="submitBtn">Create account <span class="icon" data-icon="arrowRight"></span></button>
+        </form>
+        <p class="auth-alt">Already have an account? <a href="/pages/login.html">Log in</a></p>
+      </div>
+    </section>
+  </main>
+
+  <script src="/js/icons.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/auth.js"></script>
+</body>
+</html>

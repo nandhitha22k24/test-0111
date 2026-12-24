@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Log in - RideShare Campus</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/">
+      <span class="brand-mark" data-icon="car"></span>
+      <span class="brand-name">RideShare <em>Campus</em></span>
+    </a>
+    <div class="auth-actions">
+      <a class="btn btn-ghost" href="/">Home</a>
+      <a class="btn btn-outline btn-sm" href="/pages/register.html">Create account</a>
+    </div>
+  </header>
+
+  <main class="auth-shell">
+    <section class="auth-visual">
+      <span class="eyebrow"><span class="icon" data-icon="shieldCheck"></span> Welcome back</span>
+      <h2>Your next campus ride is just a sign-in away.</h2>
+      <p>Pick up right where you left off — manage your bookings, check the seats you've offered, and find new rides heading your way.</p>
+      <ul class="auth-points">
+        <li><span class="check" data-icon="check"></span> Track all your bookings in one place</li>
+        <li><span class="check" data-icon="check"></span> Offer rides and manage seats easily</li>
+        <li><span class="check" data-icon="check"></span> Connect with verified students</li>
+      </ul>
+    </section>
+
+    <section class="auth-form-side">
+      <div class="auth-card">
+        <span class="eyebrow"><span class="icon" data-icon="user"></span> Student login</span>
+        <h1>Log in</h1>
+        <p class="auth-sub">Enter your credentials to access your account.</p>
+        <form id="loginForm" class="search-form">
+          <label>
+            <span>Email address</span>
+            <div class="input-wrap"><span class="icon" data-icon="user"></span><input type="email" id="email" required placeholder="you@campus.edu" autocomplete="email" /></div>
+          </label>
+          <label>
+            <span>Password</span>
+            <div class="input-wrap"><span class="icon" data-icon="shield"></span><input type="password" id="password" required placeholder="Enter your password" autocomplete="current-password" /></div>
+          </label>
+          <p class="form-msg" id="formMsg"></p>
+          <button type="submit" class="btn btn-primary btn-block" id="submitBtn">Log in <span class="icon" data-icon="arrowRight"></span></button>
+        </form>
+        <p class="auth-alt">New to RideShare Campus? <a href="/pages/register.html">Create an account</a></p>
+      </div>
+    </section>
+  </main>
+
+  <script src="/js/icons.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/auth.js"></script>
+</body>
+</html>

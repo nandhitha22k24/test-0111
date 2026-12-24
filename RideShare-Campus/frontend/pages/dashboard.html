@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard - RideShare Campus</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/">
+      <span class="brand-mark" data-icon="car"></span>
+      <span class="brand-name">RideShare <em>Campus</em></span>
+    </a>
+    <div class="auth-actions" id="userActions">
+      <span class="user-pill"><span class="avatar" id="headerAvatar">S</span><span id="userPill"></span></span>
+      <button class="btn btn-ghost btn-sm" id="logoutBtn" data-icon="logout"></button>
+    </div>
+  </header>
+
+  <div class="dash-layout">
+    <aside class="sidebar">
+      <div class="sidebar-label">Menu</div>
+      <a href="/pages/dashboard.html" class="active"><span class="icon" data-icon="dashboard"></span> Overview</a>
+      <a href="/#rides"><span class="icon" data-icon="search"></span> Find rides</a>
+      <a href="/#offer"><span class="icon" data-icon="plus"></span> Offer a ride</a>
+      <div class="sidebar-user">
+        <span class="avatar" id="sideAvatar">S</span>
+        <div class="sidebar-user-meta">
+          <strong id="sideName">Student</strong>
+          <span id="sideRole">Campus member</span>
+        </div>
+      </div>
+    </aside>
+
+    <main class="dash-main">
+      <div class="dash-top">
+        <div>
+          <span class="eyebrow"><span class="icon" data-icon="dashboard"></span> Your space</span>
+          <h1 id="welcomeTitle">Dashboard</h1>
+          <p>Manage the rides you offer and the seats you've booked.</p>
+        </div>
+        <a class="btn btn-blue btn-sm" href="/#offer"><span class="icon" data-icon="plus"></span> Post a ride</a>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat-card">
+          <span class="stat-icon" data-icon="ticket"></span>
+          <div><span class="stat-num" id="statBookings">0</span><span class="stat-label">Active bookings</span></div>
+        </div>
+        <div class="stat-card">
+          <span class="stat-icon" data-icon="car"></span>
+          <div><span class="stat-num" id="statRides">0</span><span class="stat-label">Rides offered</span></div>
+        </div>
+        <div class="stat-card">
+          <span class="stat-icon" data-icon="users"></span>
+          <div><span class="stat-num" id="statSeats">0</span><span class="stat-label">Seats available</span></div>
+        </div>
+      </div>
+
+      <div class="dash-grid">
+        <section class="dash-panel">
+          <div class="dash-panel-head">
+            <h2>My bookings</h2>
+            <span class="icon" data-icon="ticket"></span>
+          </div>
+          <div id="myBookings" class="list-stack">
+            <div class="empty-inline">Loading...</div>
+          </div>
+        </section>
+
+        <section class="dash-panel">
+          <div class="dash-panel-head">
+            <h2>Rides I'm offering</h2>
+            <span class="icon" data-icon="car"></span>
+          </div>
+          <div id="myRides" class="list-stack">
+            <div class="empty-inline">Loading...</div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script src="/js/icons.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/dashboard.js"></script>
+</body>
+</html>
