@@ -1,6 +1,6 @@
 const rideList = document.querySelector('#ride-list');
 const rideCount = document.querySelector('#ride-count');
-const rideForm = document.querySelector('#ride-form');
+const rideForm = document.querySelector('.ride-form');
 const formMessage = document.querySelector('#form-message');
 
 function formatDeparture(value) {

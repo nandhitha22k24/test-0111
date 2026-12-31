@@ -3,51 +3,124 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#f5f7f4" />
-    <title>Rideshare Campus</title>
+    <meta name="theme-color" content="#f3f7fc" />
+    <meta name="description" content="Find and share rides with your campus community." />
+    <title>CampusRide — Go further, together</title>
     <link rel="stylesheet" href="/css/styles.css" />
     <script src="/js/app.js" defer></script>
   </head>
   <body>
     <header class="site-header">
-      <a class="brand" href="/" aria-label="Rideshare Campus home">
-        <span class="brand-mark" aria-hidden="true">R</span>
-        <span>campus<span class="brand-accent">ride</span></span>
+      <a class="brand" href="/" aria-label="CampusRide home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M5 14.5 6.7 9a2 2 0 0 1 1.9-1.4h6.8A2 2 0 0 1 17.3 9l1.7 5.5v4H5v-4Z" />
+            <path d="M5.2 14h13.6M8 17h.01M16 17h.01M8 7.6l.8-2.1h6.4l.8 2.1" />
+          </svg>
+        </span>
+        <span class="brand-name">Campus<span>Ride</span></span>
       </a>
-      <span class="header-note">Better trips, together.</span>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a class="nav-link active" href="#rides">Find a ride</a>
+        <a class="nav-link" href="#offer-ride">Offer a ride</a>
+      </nav>
+      <a class="campus-badge" href="#rides">
+        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <path d="M10 18s6-5.3 6-10a6 6 0 1 0-12 0c0 4.7 6 10 6 10Z" />
+          <circle cx="10" cy="8" r="2" />
+        </svg>
+        <span>Campus community</span>
+      </a>
     </header>
 
     <main>
-      <section class="intro">
-        <p class="eyebrow">YOUR CAMPUS, CONNECTED</p>
-        <h1>Where are you<br />headed?</h1>
-        <p class="intro-copy">Find a seat or share your ride with people going your way.</p>
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="hero-kicker"><span class="kicker-dot"></span> YOUR CAMPUS, CONNECTED</p>
+          <h1 id="hero-title">Good journeys<br />start <span>together.</span></h1>
+          <p class="hero-description">Find your seat. Share the drive. Get where you’re going with your campus community.</p>
+          <div class="hero-actions">
+            <a class="button button-light" href="#rides">Explore rides <span aria-hidden="true">→</span></a>
+            <a class="hero-secondary" href="#offer-ride">I have a car <span aria-hidden="true">↗</span></a>
+          </div>
+          <div class="hero-trust">
+            <span class="trust-avatars" aria-hidden="true"><i>J</i><i>A</i><i>M</i></span>
+            <span>Made for students, by students</span>
+          </div>
+        </div>
+        <div class="hero-visual" aria-hidden="true">
+          <svg class="route-art" viewBox="0 0 500 360" fill="none">
+            <path class="map-line" d="M58 67c69 21 71 89 143 84 78-6 69-87 143-75 61 10 55 65 103 89M48 274c59-47 84-48 137-8 56 41 110 35 159-17 42-45 82-41 118-12" />
+            <path class="route-line" d="M95 250c43-75 84-74 130-45 47 30 55-72 118-81 45-6 76 32 91 68" />
+            <circle class="route-point point-start" cx="95" cy="250" r="10" />
+            <circle class="route-point point-end" cx="434" cy="192" r="10" />
+            <circle class="route-point-halo" cx="95" cy="250" r="18" />
+            <circle class="route-point-halo" cx="434" cy="192" r="18" />
+          </svg>
+          <div class="trip-preview">
+            <div class="preview-top">
+              <span class="preview-icon">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M5 14.5 6.7 9a2 2 0 0 1 1.9-1.4h6.8A2 2 0 0 1 17.3 9l1.7 5.5v4H5v-4ZM5.2 14h13.6M8 17h.01M16 17h.01" />
+                </svg>
+              </span>
+              <span class="preview-label">NEXT CAMPUS RIDE</span>
+              <span class="preview-status">● Today</span>
+            </div>
+            <div class="preview-route">
+              <span class="route-station"><i></i><strong>North Campus</strong></span>
+              <span class="preview-connector"></span>
+              <span class="route-station"><i></i><strong>Downtown</strong></span>
+            </div>
+            <div class="preview-bottom">
+              <span><b>2:30 PM</b><small>Departure</small></span>
+              <span><b>3 seats</b><small>Available</small></span>
+              <span class="preview-avatar">S</span>
+            </div>
+          </div>
+          <div class="floating-note"><span>✦</span> Your seat is waiting</div>
+        </div>
+        <div class="hero-decoration" aria-hidden="true"></div>
       </section>
 
       <section class="content-grid" aria-label="Campus rides">
-        <form class="ride-form card" id="ride-form">
+        <form class="ride-form card" id="offer-ride">
           <div class="section-heading">
             <div>
-              <p class="eyebrow">GOING SOMEWHERE?</p>
+              <p class="eyebrow">DRIVING SOMEWHERE?</p>
               <h2>Offer a ride</h2>
             </div>
-            <span class="heading-icon" aria-hidden="true">↗</span>
+            <span class="heading-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M5 14.5 6.7 9a2 2 0 0 1 1.9-1.4h6.8A2 2 0 0 1 17.3 9l1.7 5.5v4H5v-4ZM5.2 14h13.6M8 17h.01M16 17h.01" /></svg>
+            </span>
           </div>
 
-          <label for="origin">Pickup location</label>
-          <input id="origin" name="origin" placeholder="e.g. North Campus" maxlength="120" required />
+          <label for="origin">Starting point</label>
+          <div class="input-wrap">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 18s6-5.3 6-10a6 6 0 1 0-12 0c0 4.7 6 10 6 10Z" /><circle cx="10" cy="8" r="2" /></svg>
+            <input id="origin" name="origin" placeholder="Where are you leaving from?" maxlength="120" required />
+          </div>
 
           <label for="destination">Destination</label>
-          <input id="destination" name="destination" placeholder="e.g. Downtown" maxlength="120" required />
+          <div class="input-wrap">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 18s6-5.3 6-10a6 6 0 1 0-12 0c0 4.7 6 10 6 10Z" /><circle cx="10" cy="8" r="2" /></svg>
+            <input id="destination" name="destination" placeholder="Where are you headed?" maxlength="120" required />
+          </div>
 
           <div class="form-row">
             <div>
-              <label for="departureAt">Departure</label>
-              <input id="departureAt" name="departureAt" type="datetime-local" required />
+              <label for="departureAt">Date &amp; time</label>
+              <div class="input-wrap">
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="3" y="5" width="14" height="12" rx="2" /><path d="M6.5 3v4M13.5 3v4M3 9h14" /></svg>
+                <input id="departureAt" name="departureAt" type="datetime-local" required />
+              </div>
             </div>
             <div>
               <label for="seatsAvailable">Open seats</label>
-              <input id="seatsAvailable" name="seatsAvailable" type="number" min="1" max="8" value="2" required />
+              <div class="input-wrap">
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="6" r="3" /><path d="M4.5 17v-1.5a5.5 5.5 0 0 1 11 0V17h-11Z" /></svg>
+                <input id="seatsAvailable" name="seatsAvailable" type="number" min="1" max="8" value="2" required />
+              </div>
             </div>
           </div>
 
@@ -55,11 +128,11 @@
           <p class="form-message" id="form-message" role="status"></p>
         </form>
 
-        <section class="rides-section" aria-labelledby="rides-title">
+        <section class="rides-section" id="rides" aria-labelledby="rides-title">
           <div class="rides-heading">
             <div>
-              <p class="eyebrow">COMMUNITY RIDES</p>
-              <h2 id="rides-title">Coming up</h2>
+              <p class="eyebrow">YOUR COMMUNITY IS MOVING</p>
+              <h2 id="rides-title">Upcoming rides</h2>
             </div>
             <span class="ride-count" id="ride-count">Loading…</span>
           </div>
