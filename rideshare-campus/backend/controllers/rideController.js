@@ -149,7 +149,66 @@ async function listMyBookings(req, res) {
     .sort({ createdAt: -1 })
     .lean();
 
-  res.json(bookings);
+  const tab = String(req.query.tab || '').toLowerCase();
+  const now = new Date();
+
+  const enriched = bookings.map((b) => {
+    const dep = b.ride?.departureAt ? new Date(b.ride.departureAt) : null;
+    const isPast = dep ? dep < now : false;
+    let displayStatus = b.status;
+    if (b.status === 'confirmed' && isPast) {
+      displayStatus = 'completed';
+    }
+    return {
+      ...b,
+      displayStatus,
+      isUpcoming: b.status === 'confirmed' && !isPast
+    };
+  });
+
+  if (tab === 'upcoming') {
+    return res.json(enriched.filter((b) => b.isUpcoming));
+  }
+  if (tab === 'completed') {
+    return res.json(enriched.filter((b) => !b.isUpcoming));
+  }
+
+  return res.json(enriched);
+}
+
+async function cancelBooking(req, res) {
+  const booking = await Booking.findOne({
+    _id: req.params.id,
+    passenger: req.user._id
+  });
+
+  if (!booking) {
+    throw new AppError('Booking not found.', 404, 'BOOKING_NOT_FOUND');
+  }
+
+  if (booking.status === 'cancelled') {
+    throw new AppError('This booking has already been cancelled.', 400, 'ALREADY_CANCELLED');
+  }
+
+  if (booking.status === 'completed') {
+    throw new AppError('Completed bookings cannot be cancelled.', 400, 'BOOKING_COMPLETED');
+  }
+
+  booking.status = 'cancelled';
+  await booking.save();
+
+  // Restore seats atomically back to the ride in MongoDB.
+  const updatedRide = await Ride.findByIdAndUpdate(
+    booking.ride,
+    { $inc: { seatsAvailable: booking.seatsBooked } },
+    { new: true }
+  );
+
+  return res.json({
+    message: 'Booking cancelled and seats restored.',
+    booking,
+    remainingSeats: updatedRide ? updatedRide.seatsAvailable : null
+  });
 }
 
 async function createRide(req, res) {
@@ -351,6 +410,7 @@ module.exports = {
   searchRides,
   listMyRides,
   listMyBookings,
+  cancelBooking,
   createRide,
   bookRide,
   deleteRide

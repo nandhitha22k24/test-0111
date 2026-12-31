@@ -1,14 +1,17 @@
 require('dotenv').config();
 
 const express = require('express');
+const http = require('http');
 const cors = require('cors');
 const mongoose = require('mongoose');
 const path = require('path');
 const config = require('./config/env');
 const { connectToDatabase, getDatabaseStatus } = require('./config/db');
+const { initSocketServer } = require('./socket');
 const authRoutes = require('./routes/authRoutes');
 const rideRoutes = require('./routes/rideRoutes');
 const dashboardRoutes = require('./routes/dashboardRoutes');
+const chatRoutes = require('./routes/chatRoutes');
 const { requirePageAuth } = require('./middleware/authMiddleware');
 const { securityHeaders } = require('./middleware/security');
 const errorHandler = require('./middleware/errorHandler');
@@ -39,6 +42,7 @@ app.get('/api/health', (req, res) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/rides', rideRoutes);
 app.use('/api/dashboard', dashboardRoutes);
+app.use('/api/chat', chatRoutes);
 
 // Block direct unauthenticated static access to protected pages before express.static serves them
 app.get('/dashboard.html', requirePageAuth, (req, res) => {
@@ -50,8 +54,14 @@ app.get('/find-ride.html', requirePageAuth, (req, res) => {
 app.get('/offer-ride.html', requirePageAuth, (req, res) => {
   res.sendFile(path.join(frontendDir, 'offer-ride.html'));
 });
+app.get('/my-bookings.html', requirePageAuth, (req, res) => {
+  res.sendFile(path.join(frontendDir, 'my-bookings.html'));
+});
 app.get('/live-tracking.html', requirePageAuth, (req, res) => {
   res.sendFile(path.join(frontendDir, 'live-tracking.html'));
+});
+app.get('/chat.html', requirePageAuth, (req, res) => {
+  res.sendFile(path.join(frontendDir, 'chat.html'));
 });
 
 // Static assets & public frontend pages
@@ -83,8 +93,16 @@ app.get('/offer-ride', requirePageAuth, (req, res) => {
   res.sendFile(path.join(frontendDir, 'offer-ride.html'));
 });
 
+app.get('/my-bookings', requirePageAuth, (req, res) => {
+  res.sendFile(path.join(frontendDir, 'my-bookings.html'));
+});
+
 app.get('/live-tracking', requirePageAuth, (req, res) => {
   res.sendFile(path.join(frontendDir, 'live-tracking.html'));
+});
+
+app.get('/chat', requirePageAuth, (req, res) => {
+  res.sendFile(path.join(frontendDir, 'chat.html'));
 });
 
 // Handle unknown API endpoints cleanly
@@ -102,8 +120,10 @@ let server;
 async function startServer() {
   try {
     await connectToDatabase();
-    server = app.listen(config.port, () => {
-      console.log(`RideShare Campus is running at http://localhost:${config.port}`);
+    server = http.createServer(app);
+    initSocketServer(server);
+    server.listen(config.port, () => {
+      console.log(`RideShare Campus (with Socket.IO) running at http://localhost:${config.port}`);
     });
   } catch (error) {
     console.error(`Server startup failed: ${error.message}`);
