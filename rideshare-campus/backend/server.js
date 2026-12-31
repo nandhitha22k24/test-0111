@@ -70,6 +70,9 @@ app.get('/chat.html', requirePageAuth, (req, res) => {
 app.get('/wallet.html', requirePageAuth, (req, res) => {
   res.sendFile(path.join(frontendDir, 'wallet.html'));
 });
+app.get('/safety-center.html', requirePageAuth, (req, res) => {
+  res.sendFile(path.join(frontendDir, 'safety-center.html'));
+});
 
 // Static assets & public frontend pages
 app.use('/assets', express.static(assetsDir));
@@ -114,6 +117,10 @@ app.get('/chat', requirePageAuth, (req, res) => {
 
 app.get('/wallet', requirePageAuth, (req, res) => {
   res.sendFile(path.join(frontendDir, 'wallet.html'));
+});
+
+app.get('/safety-center', requirePageAuth, (req, res) => {
+  res.sendFile(path.join(frontendDir, 'safety-center.html'));
 });
 
 // Handle unknown API endpoints cleanly

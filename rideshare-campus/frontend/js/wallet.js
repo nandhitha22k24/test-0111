@@ -183,3 +183,36 @@ addForm.addEventListener('submit', async (event) => {
     }
   }
 })();
+
+// Fuel Cost-Sharing Calculator
+function updateFuelCalculator() {
+  const fuel = Math.max(0, Number(document.querySelector('#calc-fuel')?.value || 0));
+  const passengers = Math.max(1, Math.min(8, Number(document.querySelector('#calc-passengers')?.value || 1)));
+  const rule = document.querySelector('#calc-rule')?.value || 'equal';
+
+  let perPassenger = 0;
+  let driverShare = 0;
+
+  if (rule === 'passengers_only') {
+    perPassenger = fuel / passengers;
+    driverShare = 0;
+  } else if (rule === 'driver_half') {
+    driverShare = fuel * 0.5;
+    perPassenger = (fuel * 0.5) / passengers;
+  } else {
+    perPassenger = fuel / (passengers + 1);
+    driverShare = perPassenger;
+  }
+
+  document.querySelector('#calc-per-person').textContent = formatCurrency(perPassenger);
+  document.querySelector('#calc-total-out').textContent = formatCurrency(fuel);
+  document.querySelector('#calc-pass-out').textContent = String(passengers);
+  document.querySelector('#calc-driver-out').textContent = formatCurrency(driverShare);
+}
+
+['#calc-fuel', '#calc-passengers', '#calc-rule'].forEach((sel) => {
+  const el = document.querySelector(sel);
+  el?.addEventListener('input', updateFuelCalculator);
+  el?.addEventListener('change', updateFuelCalculator);
+});
+updateFuelCalculator();

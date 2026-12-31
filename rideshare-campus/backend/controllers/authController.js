@@ -436,6 +436,69 @@ async function getAuthConfig(req, res) {
   });
 }
 
+async function requestVerification(req, res) {
+  const user = await User.findById(req.user._id).select('+verificationCode +verificationCodeExpiresAt');
+  if (!user) {
+    throw new AppError('User account not found.', 404, 'USER_NOT_FOUND');
+  }
+  if (user.emailVerified) {
+    return res.json({
+      message: 'Your college email is already verified.',
+      emailVerified: true,
+      user: user.toJSON()
+    });
+  }
+
+  const code = String(crypto.randomInt(100000, 999999));
+  user.verificationCode = code;
+  user.verificationCodeExpiresAt = new Date(Date.now() + 15 * 60 * 1000);
+  await user.save();
+
+  return res.json({
+    message: `Verification code generated for ${user.email}.`,
+    // Returned in non-production environments so students can test immediately without SMTP
+    ...(config.isProduction ? {} : { demoCode: code })
+  });
+}
+
+async function confirmVerification(req, res) {
+  const code = String(req.body.code || '').trim();
+  if (!/^\d{6}$/.test(code)) {
+    throw new AppError('Please enter a valid 6-digit verification code.', 400, 'INVALID_CODE');
+  }
+
+  const user = await User.findById(req.user._id).select('+verificationCode +verificationCodeExpiresAt');
+  if (!user) {
+    throw new AppError('User account not found.', 404, 'USER_NOT_FOUND');
+  }
+
+  if (user.emailVerified) {
+    return res.json({
+      message: 'Your college email is already verified.',
+      user: user.toJSON()
+    });
+  }
+
+  if (!user.verificationCode || !user.verificationCodeExpiresAt || user.verificationCodeExpiresAt < new Date()) {
+    throw new AppError('Verification code expired. Please request a new code.', 400, 'CODE_EXPIRED');
+  }
+
+  if (user.verificationCode !== code) {
+    throw new AppError('Incorrect verification code. Please check and try again.', 400, 'INVALID_CODE');
+  }
+
+  user.emailVerified = true;
+  user.verifiedAt = new Date();
+  user.verificationCode = undefined;
+  user.verificationCodeExpiresAt = undefined;
+  await user.save();
+
+  return res.json({
+    message: 'Student identity verified successfully!',
+    user: user.toJSON()
+  });
+}
+
 module.exports = {
   register,
   login,
@@ -446,5 +509,7 @@ module.exports = {
   getSessions,
   changePassword,
   getMe,
-  getAuthConfig
+  getAuthConfig,
+  requestVerification,
+  confirmVerification
 };

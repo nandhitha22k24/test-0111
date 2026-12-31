@@ -9,7 +9,9 @@ const {
   getSessions,
   changePassword,
   getMe,
-  getAuthConfig
+  getAuthConfig,
+  requestVerification,
+  confirmVerification
 } = require('../controllers/authController');
 const { requireAuth } = require('../middleware/authMiddleware');
 const { createRateLimiter } = require('../middleware/security');
@@ -35,5 +37,7 @@ router.get('/sessions', requireAuth, getSessions);
 router.post('/refresh', requireAuth, refreshSession);
 router.post('/logout-all', requireAuth, logoutAll);
 router.put('/password', requireAuth, changePassword);
+router.post('/verify/request', requireAuth, requestVerification);
+router.post('/verify/confirm', requireAuth, confirmVerification);
 
 module.exports = router;

@@ -328,6 +328,14 @@ async function createRide(req, res) {
 }
 
 async function bookRide(req, res) {
+  if (!req.user.emailVerified) {
+    throw new AppError(
+      'Please verify your college email in Safety Center before booking a ride.',
+      403,
+      'VERIFICATION_REQUIRED'
+    );
+  }
+
   const seatsBooked = Number(req.body.seatsBooked || 1);
   if (!Number.isInteger(seatsBooked) || seatsBooked < 1 || seatsBooked > 8) {
     throw new AppError('Please choose a valid number of seats (1–8).', 400, 'INVALID_SEATS');

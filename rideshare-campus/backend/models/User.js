@@ -75,6 +75,22 @@ const userSchema = new mongoose.Schema(
       default: 25,
       min: [0, 'Wallet balance cannot be negative.']
     },
+    emailVerified: {
+      type: Boolean,
+      default: false
+    },
+    verifiedAt: {
+      type: Date,
+      default: null
+    },
+    verificationCode: {
+      type: String,
+      select: false
+    },
+    verificationCodeExpiresAt: {
+      type: Date,
+      select: false
+    },
     failedLoginAttempts: {
       type: Number,
       default: 0,
@@ -114,6 +130,8 @@ userSchema.set('toJSON', {
     delete ret.__v;
     delete ret.passwordHash;
     delete ret.googleId;
+    delete ret.verificationCode;
+    delete ret.verificationCodeExpiresAt;
     delete ret.failedLoginAttempts;
     delete ret.lockUntil;
     delete ret.isLocked;
