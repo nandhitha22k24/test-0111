@@ -8,6 +8,7 @@ const config = require('./config/env');
 const { connectToDatabase, getDatabaseStatus } = require('./config/db');
 const authRoutes = require('./routes/authRoutes');
 const rideRoutes = require('./routes/rideRoutes');
+const dashboardRoutes = require('./routes/dashboardRoutes');
 const { requirePageAuth } = require('./middleware/authMiddleware');
 const { securityHeaders } = require('./middleware/security');
 const errorHandler = require('./middleware/errorHandler');
@@ -37,6 +38,7 @@ app.get('/api/health', (req, res) => {
 });
 app.use('/api/auth', authRoutes);
 app.use('/api/rides', rideRoutes);
+app.use('/api/dashboard', dashboardRoutes);
 
 // Block direct unauthenticated static access to dashboard.html before express.static serves it
 app.get('/dashboard.html', requirePageAuth, (req, res) => {

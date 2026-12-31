@@ -21,14 +21,25 @@ const rideSchema = new mongoose.Schema(
     seatsAvailable: {
       type: Number,
       required: [true, 'Available seats count is required.'],
-      min: [1, 'At least 1 seat must be available.'],
+      min: [0, 'Available seats cannot be negative.'],
       max: [8, 'Maximum 8 seats allowed per ride.']
+    },
+    distanceKm: {
+      type: Number,
+      min: [0.5, 'Distance must be at least 0.5 km.'],
+      max: [500, 'Distance must be 500 km or less.'],
+      default: 8
     },
     costShare: {
       type: Number,
       min: 0,
       max: 500,
       default: 0
+    },
+    status: {
+      type: String,
+      enum: ['active', 'completed', 'cancelled'],
+      default: 'active'
     },
     driverName: {
       type: String,

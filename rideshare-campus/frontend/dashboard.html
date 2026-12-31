@@ -4,119 +4,522 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0f2a56" />
-    <meta name="description" content="Find and offer shared rides on RideShare Campus." />
-    <title>Campus Rides — RideShare Campus</title>
+    <meta name="description" content="RideShare Campus Student Dashboard — Manage rides, bookings, savings, and campus impact." />
+    <title>Student Dashboard — RideShare Campus</title>
     <link rel="icon" type="image/svg+xml" href="/assets/logo.svg" />
     <link rel="stylesheet" href="/css/styles.css" />
-    <link rel="stylesheet" href="/css/auth.css" />
     <link rel="stylesheet" href="/css/dashboard.css" />
     <script type="module" src="/js/dashboard.js"></script>
   </head>
-  <body>
-    <header class="site-header">
-      <div class="container nav-inner">
-        <a class="brand" href="/" aria-label="RideShare Campus home">
-          <img class="brand-logo" src="/assets/logo.svg" alt="RideShare Campus logo" width="42" height="42" />
+  <body class="dash-body">
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+    <!-- Fixed Left Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="Dashboard navigation">
+      <div class="sidebar-header">
+        <a class="brand" href="/">
+          <img class="brand-logo" src="/assets/logo.svg" alt="RideShare Campus logo" width="38" height="38" />
           <span class="brand-text">
             <span class="brand-title">RideShare <span>Campus</span></span>
-            <span class="brand-sub">College Carpooling</span>
+            <span class="brand-sub">Student Portal</span>
           </span>
         </a>
-
-        <button
-          class="nav-toggle"
-          id="nav-toggle"
-          type="button"
-          aria-label="Toggle navigation menu"
-          aria-expanded="false"
-          aria-controls="nav-menu"
-        >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-            <path d="M4 7h16M4 12h16M4 17h16" />
+        <button class="sidebar-close" id="sidebar-close" type="button" aria-label="Close sidebar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <path d="M18 6 6 18M6 6l12 12" />
           </svg>
         </button>
-
-        <div class="nav-menu" id="nav-menu">
-          <nav class="nav-links" aria-label="Main navigation">
-            <a class="nav-link" href="/">Home</a>
-            <a class="nav-link" href="/#features">Features</a>
-            <a class="nav-link active" href="/dashboard">Find Rides</a>
-          </nav>
-
-          <div class="nav-actions" id="nav-actions">
-            <a class="btn btn-outline btn-sm" href="/login">Login</a>
-            <a class="btn btn-primary btn-sm" href="/register">Register</a>
-          </div>
-        </div>
       </div>
-    </header>
 
-    <main class="container dashboard-main">
-      <section class="dashboard-banner">
-        <div>
-          <h1 id="welcome-title">Campus Rides Board</h1>
-          <p id="welcome-subtitle">Share Ride. Save Cost. Go Together. Browse upcoming rides or offer open seats.</p>
+      <nav class="sidebar-nav">
+        <span class="nav-section-label">Main</span>
+
+        <button class="sidebar-item active" type="button" data-view="dashboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7" rx="1.5" />
+            <rect x="14" y="3" width="7" height="7" rx="1.5" />
+            <rect x="14" y="14" width="7" height="7" rx="1.5" />
+            <rect x="3" y="14" width="7" height="7" rx="1.5" />
+          </svg>
+          <span>Dashboard</span>
+        </button>
+
+        <button class="sidebar-item" type="button" data-view="find-ride">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
+          <span>Find a Ride</span>
+        </button>
+
+        <button class="sidebar-item" type="button" data-view="offer-ride">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 16H9m10 0h3v-3.15a1 1 0 0 0-.84-.99L16 11l-2.7-3.6a1 1 0 0 0-.8-.4H5.24a2 2 0 0 0-1.8 1.1l-.8 1.63A6 6 0 0 0 2 12.42V16h2" />
+            <circle cx="6.5" cy="16.5" r="2.5" />
+            <circle cx="16.5" cy="16.5" r="2.5" />
+          </svg>
+          <span>Offer a Ride</span>
+        </button>
+
+        <button class="sidebar-item" type="button" data-view="my-bookings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="17" rx="2.5" />
+            <path d="M8 2v4M16 2v4M3 10h18M9 15l2 2 4-4" />
+          </svg>
+          <span>My Bookings</span>
+          <span class="sidebar-badge" id="bookings-badge">0</span>
+        </button>
+
+        <span class="nav-section-label">Experience</span>
+
+        <button class="sidebar-item" type="button" data-view="live-tracking">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 21s7-5.8 7-11a7 7 0 1 0-14 0c0 5.2 7 11 7 11Z" />
+            <circle cx="12" cy="10" r="2.5" />
+          </svg>
+          <span>Live Tracking</span>
+        </button>
+
+        <button class="sidebar-item" type="button" data-view="chat-notifications">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z" />
+          </svg>
+          <span>Chat &amp; Notifications</span>
+        </button>
+
+        <button class="sidebar-item" type="button" data-view="wallet">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4" />
+            <path d="M3 5v14a2 2 0 0 0 2 2h16v-5" />
+            <path d="M18 12a2 2 0 0 0 0 4h4v-4Z" />
+          </svg>
+          <span>Wallet</span>
+        </button>
+
+        <span class="nav-section-label">Trust &amp; Account</span>
+
+        <button class="sidebar-item" type="button" data-view="safety-center">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" />
+            <path d="m9 12 2 2 4-4" />
+          </svg>
+          <span>Safety Center</span>
+        </button>
+
+        <button class="sidebar-item" type="button" data-view="ratings-reviews">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+          </svg>
+          <span>Ratings &amp; Reviews</span>
+        </button>
+
+        <button class="sidebar-item" type="button" data-view="my-profile">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
+          </svg>
+          <span>My Profile</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="sidebar-item logout-item" id="sidebar-logout" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+            <polyline points="16 17 21 12 16 7" />
+            <line x1="21" y1="12" x2="9" y2="12" />
+          </svg>
+          <span>Logout</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Dashboard Shell -->
+    <div class="dash-shell">
+      <header class="dash-topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu-btn" id="mobile-menu-btn" type="button" aria-label="Open navigation menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="M4 7h16M4 12h16M4 17h16" />
+            </svg>
+          </button>
+          <h1 class="topbar-title" id="topbar-title">Dashboard</h1>
         </div>
-        <div class="banner-actions">
-          <a class="btn btn-white" href="#offer-ride">Post a Ride</a>
-          <button class="btn btn-ghost-light btn-sm" id="logout-all-btn" type="button">Sign out all devices</button>
-        </div>
-      </section>
 
-      <section class="dashboard-grid">
-        <div class="panel-card" id="offer-ride">
-          <h2>Offer a Ride</h2>
-          <p class="panel-sub">Driving to or from campus? Share your empty seats.</p>
+        <div class="topbar-right">
+          <button class="icon-btn" id="topbar-notify" type="button" aria-label="Chat and Notifications" data-goto="chat-notifications">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+              <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+            </svg>
+          </button>
 
-          <div class="alert" id="ride-alert" role="status" hidden style="margin-bottom: 14px;">
-            <span id="ride-alert-text"></span>
+          <div class="topbar-user">
+            <span class="user-avatar" id="topbar-avatar">RS</span>
+            <span class="topbar-user-info">
+              <strong id="topbar-name">Student</strong>
+              <span id="topbar-college">Campus</span>
+            </span>
           </div>
+        </div>
+      </header>
 
-          <form class="ride-form" id="offer-ride-form">
-            <div class="form-group">
-              <label class="form-label" for="origin">Starting Point</label>
-              <input class="form-input no-right-pad" style="padding-left: 14px;" id="origin" name="origin" placeholder="e.g., North Hostel Gate" maxlength="120" required />
-            </div>
+      <main class="dash-content">
+        <div class="alert" id="global-alert" role="status" hidden style="margin-bottom: 18px;">
+          <span id="global-alert-text"></span>
+        </div>
 
-            <div class="form-group">
-              <label class="form-label" for="destination">Destination</label>
-              <input class="form-input no-right-pad" style="padding-left: 14px;" id="destination" name="destination" placeholder="e.g., Engineering Block" maxlength="120" required />
-            </div>
-
-            <div class="ride-row-2">
-              <div class="form-group">
-                <label class="form-label" for="departureAt">Date &amp; Time</label>
-                <input class="form-input no-right-pad" style="padding-left: 14px;" id="departureAt" name="departureAt" type="datetime-local" required />
+        <!-- VIEW 1: Dashboard Overview -->
+        <section class="dash-view active" id="view-dashboard" aria-label="Dashboard overview">
+          <!-- Welcome Banner & College Info -->
+          <div class="welcome-banner">
+            <div class="welcome-copy">
+              <div class="college-pill-row">
+                <span class="college-pill">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+                    <path d="M6 12v5c3 3 9 3 12 0v-5" />
+                  </svg>
+                  <span id="banner-college-name">Verified Campus</span>
+                </span>
+                <span class="college-pill" id="banner-domain-pill">campus.edu</span>
+                <span class="college-pill" id="banner-student-id" hidden>ID: —</span>
               </div>
+              <h2 id="welcome-heading">Welcome back!</h2>
+              <p id="welcome-sub">Share Ride. Save Cost. Go Together. Here is your live campus rideshare snapshot.</p>
+            </div>
 
-              <div class="form-group">
-                <label class="form-label" for="seatsAvailable">Open Seats</label>
-                <input class="form-input no-right-pad" style="padding-left: 14px;" id="seatsAvailable" name="seatsAvailable" type="number" min="1" max="8" value="3" required />
+            <div class="welcome-actions">
+              <button class="btn btn-white" type="button" data-goto="find-ride">Find a Ride</button>
+              <button class="btn btn-ghost-light" type="button" data-goto="offer-ride">Offer a Ride</button>
+            </div>
+          </div>
+
+          <!-- Dynamic Stats Header -->
+          <div class="stats-header">
+            <h3>Campus Impact &amp; Live Statistics</h3>
+            <div class="stats-sync">
+              <span class="live-dot" aria-hidden="true"></span>
+              <span id="stats-updated">Fetching from backend…</span>
+              <button class="refresh-btn" id="refresh-stats-btn" type="button">Refresh</button>
+            </div>
+          </div>
+
+          <!-- Four Dynamic Statistic Cards -->
+          <div class="stats-grid" aria-live="polite">
+            <article class="stat-card blue">
+              <div class="stat-top">
+                <span class="stat-label">Active Rides</span>
+                <span class="stat-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 16H9m10 0h3v-3.15a1 1 0 0 0-.84-.99L16 11l-2.7-3.6a1 1 0 0 0-.8-.4H5.24a2 2 0 0 0-1.8 1.1l-.8 1.63A6 6 0 0 0 2 12.42V16h2" />
+                    <circle cx="6.5" cy="16.5" r="2.5" />
+                    <circle cx="16.5" cy="16.5" r="2.5" />
+                  </svg>
+                </span>
+              </div>
+              <div class="stat-value" id="stat-active-rides">—</div>
+              <div class="stat-foot">
+                <span>Open upcoming trips</span>
+                <span class="stat-chip">Live</span>
+              </div>
+            </article>
+
+            <article class="stat-card green">
+              <div class="stat-top">
+                <span class="stat-label">CO₂ Saved</span>
+                <span class="stat-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
+                    <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
+                  </svg>
+                </span>
+              </div>
+              <div class="stat-value" id="stat-co2-saved">—</div>
+              <div class="stat-foot">
+                <span>Emissions reduced</span>
+                <span class="stat-chip">Eco</span>
+              </div>
+            </article>
+
+            <article class="stat-card indigo">
+              <div class="stat-top">
+                <span class="stat-label">Total Savings</span>
+                <span class="stat-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="12" y1="2" x2="12" y2="22" />
+                    <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+                  </svg>
+                </span>
+              </div>
+              <div class="stat-value" id="stat-total-savings">—</div>
+              <div class="stat-foot">
+                <span>Shared fuel &amp; ride cost</span>
+                <span class="stat-chip">Saved</span>
+              </div>
+            </article>
+
+            <article class="stat-card navy">
+              <div class="stat-top">
+                <span class="stat-label">Campus Users</span>
+                <span class="stat-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                    <circle cx="9" cy="7" r="4" />
+                    <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                  </svg>
+                </span>
+              </div>
+              <div class="stat-value" id="stat-campus-users">—</div>
+              <div class="stat-foot">
+                <span>Verified members</span>
+                <span class="stat-chip">Campus</span>
+              </div>
+            </article>
+          </div>
+
+          <!-- Overview Lower Grid -->
+          <div class="panel-grid-2">
+            <div class="panel-card">
+              <div class="panel-head">
+                <div>
+                  <h3>Upcoming Campus Rides</h3>
+                  <p class="panel-sub">Latest rides shared across your university community.</p>
+                </div>
+                <button class="btn btn-outline btn-sm" type="button" data-goto="find-ride">View All</button>
+              </div>
+              <div class="ride-list" id="overview-ride-list">
+                <p class="empty-state">Loading upcoming rides…</p>
               </div>
             </div>
 
-            <button class="btn btn-primary auth-submit" type="submit" id="ride-submit">Post Ride</button>
-          </form>
-        </div>
-
-        <div class="panel-card">
-          <div class="rides-header">
-            <div>
-              <h2>Upcoming Rides</h2>
-              <p class="panel-sub" style="margin-bottom: 0;">Live trips posted by your campus community.</p>
+            <div class="panel-card">
+              <div class="panel-head">
+                <div>
+                  <h3>College Information</h3>
+                  <p class="panel-sub">Your verified campus profile.</p>
+                </div>
+              </div>
+              <ul class="info-list">
+                <li><span>Institution</span><strong id="info-college">—</strong></li>
+                <li><span>Email Domain</span><strong id="info-domain">—</strong></li>
+                <li><span>Student ID</span><strong id="info-student-id">—</strong></li>
+                <li><span>Department</span><strong id="info-department">—</strong></li>
+                <li><span>Rides Posted</span><strong id="info-rides-posted">0</strong></li>
+                <li><span>My Bookings</span><strong id="info-my-bookings">0</strong></li>
+              </ul>
             </div>
-            <span class="pill-badge" id="ride-count">Loading…</span>
           </div>
+        </section>
 
-          <div class="ride-list" id="ride-list" aria-live="polite">
-            <p class="empty-state">Finding upcoming campus rides…</p>
+        <!-- VIEW 2: Find a Ride -->
+        <section class="dash-view" id="view-find-ride" aria-label="Find a Ride">
+          <div class="panel-card">
+            <div class="panel-head">
+              <div>
+                <h3>Find a Ride</h3>
+                <p class="panel-sub">Search active rides and reserve a seat with verified classmates.</p>
+              </div>
+              <span class="pill-badge" id="ride-count">0 rides</span>
+            </div>
+            <div class="search-bar">
+              <input class="dash-input" id="ride-search" type="search" placeholder="Search by starting point, destination, or driver…" />
+            </div>
+            <div class="ride-list" id="ride-list">
+              <p class="empty-state">Loading available rides…</p>
+            </div>
           </div>
-        </div>
-      </section>
-    </main>
+        </section>
 
-    <footer class="auth-simple-footer">
-      © 2026 RideShare Campus · Share Ride. Save Cost. Go Together.
-    </footer>
+        <!-- VIEW 3: Offer a Ride -->
+        <section class="dash-view" id="view-offer-ride" aria-label="Offer a Ride">
+          <div class="panel-card">
+            <div class="panel-head">
+              <div>
+                <h3>Offer a Ride</h3>
+                <p class="panel-sub">Share your open seats, split costs, and help lower campus emissions.</p>
+              </div>
+            </div>
+            <form class="ride-form" id="offer-ride-form">
+              <div class="form-row-2">
+                <div>
+                  <label class="form-label" for="origin">Starting Point</label>
+                  <input class="dash-input" id="origin" name="origin" placeholder="e.g., North Hostel Gate" maxlength="120" required />
+                </div>
+                <div>
+                  <label class="form-label" for="destination">Destination</label>
+                  <input class="dash-input" id="destination" name="destination" placeholder="e.g., Engineering Block" maxlength="120" required />
+                </div>
+              </div>
+              <div class="form-row-2">
+                <div>
+                  <label class="form-label" for="departureAt">Date &amp; Time</label>
+                  <input class="dash-input" id="departureAt" name="departureAt" type="datetime-local" required />
+                </div>
+                <div>
+                  <label class="form-label" for="seatsAvailable">Open Seats</label>
+                  <input class="dash-input" id="seatsAvailable" name="seatsAvailable" type="number" min="1" max="8" value="3" required />
+                </div>
+              </div>
+              <div class="form-row-2">
+                <div>
+                  <label class="form-label" for="distanceKm">Estimated Distance (km)</label>
+                  <input class="dash-input" id="distanceKm" name="distanceKm" type="number" min="0.5" max="500" step="0.5" value="8" required />
+                </div>
+                <div>
+                  <label class="form-label" for="costShare">Cost Share per Seat ($)</label>
+                  <input class="dash-input" id="costShare" name="costShare" type="number" min="0" max="500" step="0.5" value="2" required />
+                </div>
+              </div>
+              <div>
+                <button class="btn btn-primary btn-lg" id="ride-submit" type="submit">Post Ride to Campus</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- VIEW 4: My Bookings -->
+        <section class="dash-view" id="view-my-bookings" aria-label="My Bookings">
+          <div class="panel-card">
+            <div class="panel-head">
+              <div>
+                <h3>My Bookings</h3>
+                <p class="panel-sub">Your confirmed campus ride reservations and estimated savings.</p>
+              </div>
+            </div>
+            <div class="ride-list" id="bookings-list">
+              <p class="empty-state">No bookings yet. Browse Find a Ride to book your first seat!</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 5: Live Tracking -->
+        <section class="dash-view" id="view-live-tracking" aria-label="Live Tracking">
+          <div class="panel-card">
+            <div class="panel-head">
+              <div>
+                <h3>Live Tracking</h3>
+                <p class="panel-sub">Track active campus carpool routes and pickup checkpoints in real time.</p>
+              </div>
+              <span class="pill-badge">Campus Map</span>
+            </div>
+            <div class="map-placeholder">
+              <h4>Live Route Sharing Ready</h4>
+              <p>Connect your driver GPS stream or campus shuttle feed here to display real-time ETAs, pickup pins, and arrival alerts.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 6: Chat & Notifications -->
+        <section class="dash-view" id="view-chat-notifications" aria-label="Chat and Notifications">
+          <div class="cards-grid-3">
+            <div class="info-card">
+              <h4>Ride Confirmations</h4>
+              <p>Instant alerts appear here whenever a student books your seat or a driver updates departure time.</p>
+            </div>
+            <div class="info-card">
+              <h4>Pickup Coordination</h4>
+              <p>Coordinate gate numbers and wait times directly with verified members of your trip.</p>
+            </div>
+            <div class="info-card">
+              <h4>Campus Advisories</h4>
+              <p>Receive notifications about peak-hour campus parking, weather delays, and green commute challenges.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 7: Wallet -->
+        <section class="dash-view" id="view-wallet" aria-label="Wallet">
+          <div class="panel-grid-2">
+            <div class="panel-card">
+              <div class="panel-head">
+                <div>
+                  <h3>Campus Savings Wallet</h3>
+                  <p class="panel-sub">Live total pulled directly from MongoDB bookings.</p>
+                </div>
+              </div>
+              <div class="stat-value" id="wallet-savings" style="font-size: 2.5rem; margin: 10px 0;">—</div>
+              <p class="panel-sub">Cumulative estimated savings compared against solo commuting.</p>
+            </div>
+            <div class="panel-card">
+              <h3>Cost-Share Summary</h3>
+              <ul class="info-list" style="margin-top: 14px;">
+                <li><span>Total CO₂ Saved</span><strong id="wallet-co2">—</strong></li>
+                <li><span>Total Bookings</span><strong id="wallet-bookings">0</strong></li>
+                <li><span>Payment Status</span><strong>Peer Split</strong></li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 8: Safety Center -->
+        <section class="dash-view" id="view-safety-center" aria-label="Safety Center">
+          <div class="cards-grid-3">
+            <div class="info-card">
+              <h4>Verified Students Only</h4>
+              <p>Every rider and driver authenticates using an authorized college email domain and unique Student ID.</p>
+            </div>
+            <div class="info-card">
+              <h4>Campus Security SOS</h4>
+              <p>Share your pickup location, ride ID, and driver details with a trusted friend or campus security desk before departing.</p>
+            </div>
+            <div class="info-card">
+              <h4>Protected Sessions</h4>
+              <p>Your account uses bcrypt-hashed passwords, HttpOnly session cookies, and instant multi-device logout.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 9: Ratings & Reviews -->
+        <section class="dash-view" id="view-ratings-reviews" aria-label="Ratings and Reviews">
+          <div class="panel-card">
+            <div class="panel-head">
+              <div>
+                <h3>Ratings &amp; Reviews</h3>
+                <p class="panel-sub">Build trust across your college community after every completed carpool.</p>
+              </div>
+              <span class="pill-badge">Community Trust</span>
+            </div>
+            <p class="empty-state">Complete a campus ride to submit ratings and reviews for your driver or fellow passengers.</p>
+          </div>
+        </section>
+
+        <!-- VIEW 10: My Profile -->
+        <section class="dash-view" id="view-my-profile" aria-label="My Profile">
+          <div class="panel-grid-2">
+            <div class="panel-card">
+              <div class="panel-head">
+                <div>
+                  <h3>My Profile</h3>
+                  <p class="panel-sub">Verified college account details stored securely in MongoDB.</p>
+                </div>
+              </div>
+              <ul class="info-list">
+                <li><span>Full Name</span><strong id="profile-name">—</strong></li>
+                <li><span>College Email</span><strong id="profile-email">—</strong></li>
+                <li><span>College</span><strong id="profile-college">—</strong></li>
+                <li><span>Student ID</span><strong id="profile-student-id">—</strong></li>
+                <li><span>Department</span><strong id="profile-department">—</strong></li>
+                <li><span>Role</span><strong id="profile-role">Student</strong></li>
+              </ul>
+            </div>
+
+            <div class="panel-card">
+              <div class="panel-head">
+                <div>
+                  <h3>Active Sessions</h3>
+                  <p class="panel-sub">Devices currently signed in.</p>
+                </div>
+                <button class="btn btn-outline btn-sm" id="logout-all-btn" type="button">Sign out all</button>
+              </div>
+              <div class="ride-list" id="sessions-list">
+                <p class="empty-state">Loading active sessions…</p>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
   </body>
 </html>
