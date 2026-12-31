@@ -15,7 +15,8 @@ const rideAlertText = document.querySelector('#ride-alert-text');
 
 if (user?.fullName) {
   welcomeTitle.textContent = `Welcome, ${user.fullName.split(' ')[0]}!`;
-  welcomeSubtitle.textContent = `${user.email} · Share Ride. Save Cost. Go Together.`;
+  const idPart = user.studentId ? `ID: ${user.studentId} · ` : '';
+  welcomeSubtitle.textContent = `${idPart}${user.email} · Share Ride. Save Cost. Go Together.`;
 }
 
 function showAlert(message, type = 'success') {

@@ -8,7 +8,7 @@ A modern, responsive college campus carpooling web application built with **HTML
 
 - **Landing Page (`/`)**: Modern navy-blue, white, and light-blue interface featuring a college campus background, pearl-white electric car showcase, RideShare Campus logo, tagline, three core pillars (**Carpool Smart**, **Save Fuel**, **Go Green**), and Login/Register navigation.
 - **Login Page (`/login`)**: Split-panel card with **College Email ID**, **Password**, password visibility toggle, inline validation, **Login** button connected to MongoDB/Express JWT auth, and **Continue with Google** button.
-- **Register Page (`/register`)**: Account creation with College Email ID, full name, optional department, and hashed password (`bcryptjs`).
+- **Register Page (`/register`)**: Student registration with **Full Name**, **College Email** (restricted to authorized academic domains), **Student ID** (unique), **Password** (with strength meter & rules checklist), **Confirm Password**, independent visibility toggles, and `bcryptjs` hashing before MongoDB storage.
 - **Campus Rides Board (`/dashboard`)**: View upcoming rides and post new campus rides persisted in MongoDB.
 
 ## Requirements

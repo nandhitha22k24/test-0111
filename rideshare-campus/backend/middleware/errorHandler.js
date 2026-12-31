@@ -11,7 +11,15 @@ function errorHandler(err, req, res, next) {
   }
 
   if (err.code === 11000) {
-    return res.status(409).json({ error: 'An account with this college email already exists.' });
+    const duplicateField = Object.keys(err.keyPattern || err.keyValue || {})[0];
+    if (duplicateField === 'studentId') {
+      return res.status(409).json({
+        error: 'This Student ID is already registered. Please log in or check your ID.'
+      });
+    }
+    return res.status(409).json({
+      error: 'An account with this college email already exists.'
+    });
   }
 
   if (err.statusCode) {

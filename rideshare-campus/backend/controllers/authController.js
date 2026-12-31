@@ -3,13 +3,17 @@ const jwt = require('jsonwebtoken');
 const config = require('../config/env');
 const User = require('../models/User');
 
+const FULL_NAME_PATTERN = /^[A-Za-z][A-Za-z\s'.-]{1,79}$/;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const STUDENT_ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9/-]{3,23}$/;
+const STRONG_PASSWORD_PATTERN = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,72}$/;
 
 function signToken(user) {
   return jwt.sign(
     {
       sub: user._id.toString(),
       email: user.email,
+      studentId: user.studentId || undefined,
       role: user.role
     },
     config.jwtSecret,
@@ -17,62 +21,110 @@ function signToken(user) {
   );
 }
 
+function getEmailDomain(email) {
+  const parts = String(email || '').trim().toLowerCase().split('@');
+  return parts.length === 2 ? parts[1] : '';
+}
+
 function isAllowedCollegeEmail(email) {
   if (!EMAIL_PATTERN.test(email)) {
+    return false;
+  }
+  const domain = getEmailDomain(email);
+  if (!domain) {
     return false;
   }
   if (config.allowedEmailDomains.length === 0) {
     return true;
   }
-  const domain = email.split('@')[1]?.toLowerCase() || '';
-  return config.allowedEmailDomains.some(
-    (allowed) => domain === allowed || domain.endsWith(`.${allowed}`)
-  );
+  return config.allowedEmailDomains.some((allowed) => {
+    const clean = allowed.toLowerCase().replace(/^\.+/, '');
+    // Match exact domain (e.g., college.edu) or valid subdomain (e.g., cs.college.edu / mit.edu / iitb.ac.in)
+    return domain === clean || domain.endsWith(`.${clean}`);
+  });
 }
 
 function formatDomainHint() {
-  if (config.allowedEmailDomains.length === 0) {
-    return 'Please enter a valid college email address.';
-  }
-  return `Please use an approved college email domain (${config.allowedEmailDomains.join(', ')}).`;
+  const genericSuffixes = new Set(['edu', 'ac.in', 'edu.in', 'ac.uk', 'edu.au']);
+  const labels = config.allowedEmailDomains.map((d) =>
+    genericSuffixes.has(d) || !d.includes('.') ? `.${d}` : d
+  );
+  return `Only authorized college email domains are allowed (${labels.join(', ')}).`;
 }
 
 async function register(req, res) {
-  const fullName = String(req.body.fullName || '').trim();
+  const fullName = String(req.body.fullName || '').trim().replace(/\s+/g, ' ');
   const email = String(req.body.email || '').trim().toLowerCase();
+  const studentId = String(req.body.studentId || '').trim().toUpperCase();
   const password = String(req.body.password || '');
+  const confirmPassword =
+    req.body.confirmPassword !== undefined ? String(req.body.confirmPassword) : password;
   const department = String(req.body.department || '').trim();
 
-  if (fullName.length < 2) {
-    return res.status(400).json({ error: 'Please enter your full name (at least 2 characters).' });
+  if (fullName.length < 2 || fullName.length > 80 || !FULL_NAME_PATTERN.test(fullName)) {
+    return res.status(400).json({
+      error: 'Please enter a valid full name (2–80 characters, letters only).'
+    });
+  }
+
+  if (!EMAIL_PATTERN.test(email)) {
+    return res.status(400).json({ error: 'Please enter a valid College Email address.' });
   }
 
   if (!isAllowedCollegeEmail(email)) {
-    return res.status(400).json({ error: formatDomainHint() });
+    return res.status(403).json({ error: formatDomainHint() });
   }
 
-  if (password.length < 8) {
-    return res.status(400).json({ error: 'Password must be at least 8 characters long.' });
+  if (!STUDENT_ID_PATTERN.test(studentId)) {
+    return res.status(400).json({
+      error: 'Student ID must be 4–24 characters using letters, numbers, hyphens (-), or slashes (/).'
+    });
   }
 
-  const existing = await User.findOne({ email });
-  if (existing) {
-    return res.status(409).json({ error: 'An account with this college email already exists. Please log in.' });
+  if (!STRONG_PASSWORD_PATTERN.test(password)) {
+    return res.status(400).json({
+      error:
+        'Password must be 8–72 characters and include uppercase, lowercase, a number, and a special character.'
+    });
+  }
+
+  if (password !== confirmPassword) {
+    return res.status(400).json({ error: 'Password and Confirm Password do not match.' });
+  }
+
+  const [existingEmail, existingStudentId] = await Promise.all([
+    User.findOne({ email }).lean(),
+    User.findOne({ studentId }).lean()
+  ]);
+
+  if (existingEmail) {
+    return res.status(409).json({
+      error: 'An account with this college email already exists. Please log in.'
+    });
+  }
+
+  if (existingStudentId) {
+    return res.status(409).json({
+      error: 'This Student ID is already registered. Please log in or verify your ID.'
+    });
   }
 
   const passwordHash = await bcrypt.hash(password, 12);
   const user = await User.create({
     fullName,
     email,
+    emailDomain: getEmailDomain(email),
+    studentId,
     passwordHash,
-    department: department || 'Campus Member',
+    department: department || 'Student',
+    role: 'student',
     authProvider: 'local',
     lastLoginAt: new Date()
   });
 
   const token = signToken(user);
   return res.status(201).json({
-    message: 'Account created successfully.',
+    message: 'Student registration successful.',
     token,
     user: user.toJSON()
   });
@@ -82,8 +134,12 @@ async function login(req, res) {
   const email = String(req.body.email || '').trim().toLowerCase();
   const password = String(req.body.password || '');
 
-  if (!email || !isAllowedCollegeEmail(email)) {
-    return res.status(400).json({ error: formatDomainHint() });
+  if (!EMAIL_PATTERN.test(email)) {
+    return res.status(400).json({ error: 'Please enter a valid college email address.' });
+  }
+
+  if (!isAllowedCollegeEmail(email)) {
+    return res.status(403).json({ error: formatDomainHint() });
   }
 
   if (!password) {
@@ -122,7 +178,8 @@ async function googleAuth(req, res) {
 
   if (!config.googleClientId) {
     return res.status(501).json({
-      error: 'Google Sign-In is ready to activate. Set GOOGLE_CLIENT_ID in your .env file to enable live Google OAuth.'
+      error:
+        'Google Sign-In is ready to activate. Set GOOGLE_CLIENT_ID in your .env file to enable live Google OAuth.'
     });
   }
 
@@ -130,7 +187,6 @@ async function googleAuth(req, res) {
     return res.status(400).json({ error: 'Missing Google sign-in credential.' });
   }
 
-  // Verify Google ID token using Google's tokeninfo endpoint when configured.
   const verifyRes = await fetch(
     `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`
   );
@@ -153,9 +209,11 @@ async function googleAuth(req, res) {
     user = await User.create({
       fullName: profile.name || email.split('@')[0],
       email,
+      emailDomain: getEmailDomain(email),
       authProvider: 'google',
       googleId: profile.sub,
       department: 'Campus Member',
+      role: 'student',
       lastLoginAt: new Date()
     });
   } else {

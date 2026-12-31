@@ -4,8 +4,11 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0f2a56" />
-    <meta name="description" content="Register for RideShare Campus with your College Email ID." />
-    <title>Register — RideShare Campus</title>
+    <meta
+      name="description"
+      content="Register as a verified student on RideShare Campus using your authorized College Email and Student ID."
+    />
+    <title>Student Registration — RideShare Campus</title>
     <link rel="icon" type="image/svg+xml" href="/assets/logo.svg" />
     <link rel="stylesheet" href="/css/styles.css" />
     <link rel="stylesheet" href="/css/auth.css" />
@@ -52,12 +55,13 @@
 
     <main class="auth-main">
       <div class="auth-shell">
-        <aside class="auth-visual" aria-label="RideShare Campus highlights">
+        <!-- Left Campus Visual Panel -->
+        <aside class="auth-visual" aria-label="RideShare Campus student registration benefits">
           <div class="auth-visual-top">
-            <span class="auth-visual-badge">Join Campus Community</span>
-            <h2>Start Carpooling Smart Today.</h2>
+            <span class="auth-visual-badge">Verified Student Access</span>
+            <h2>Join Your Campus Carpool Network.</h2>
             <p>
-              Create your verified RideShare Campus account in under a minute and share safer, cheaper rides to campus.
+              Register using your authorized College Email and unique Student ID. Your details are validated and stored securely in MongoDB.
             </p>
           </div>
 
@@ -72,7 +76,7 @@
                   <path d="M20 6 9 17l-5-5" />
                 </svg>
               </span>
-              Free for students and faculty members
+              Authorized college email domains only
             </li>
             <li>
               <span class="check" aria-hidden="true">
@@ -80,7 +84,7 @@
                   <path d="M20 6 9 17l-5-5" />
                 </svg>
               </span>
-              Offer open seats or find daily rides
+              Unique Student ID verification per account
             </li>
             <li>
               <span class="check" aria-hidden="true">
@@ -88,15 +92,16 @@
                   <path d="M20 6 9 17l-5-5" />
                 </svg>
               </span>
-              Save fuel costs and go green together
+              Passwords encrypted with bcrypt before storage
             </li>
           </ul>
         </aside>
 
+        <!-- Right Registration Form Panel -->
         <section class="auth-form-panel" aria-labelledby="register-heading">
           <div class="auth-form-header">
-            <h1 id="register-heading">Create Account</h1>
-            <p>Register with your College Email ID to get started.</p>
+            <h1 id="register-heading">Student Registration</h1>
+            <p>Create your verified RideShare Campus account below.</p>
           </div>
 
           <div class="alert alert-error" id="form-alert" role="alert" hidden>
@@ -107,7 +112,8 @@
             <span id="form-alert-text"></span>
           </div>
 
-          <form class="auth-form" id="register-form" novalidate style="margin-top: 14px;">
+          <form class="auth-form" id="register-form" novalidate style="margin-top: 14px; gap: 15px;">
+            <!-- Full Name -->
             <div class="form-group">
               <label class="form-label" for="fullName">Full Name</label>
               <div class="input-box">
@@ -123,15 +129,17 @@
                   name="fullName"
                   type="text"
                   autocomplete="name"
-                  placeholder="Alex Johnson"
+                  placeholder="Enter your full name"
+                  aria-describedby="fullName-error"
                   required
                 />
               </div>
               <p class="field-error" id="fullName-error" role="alert"></p>
             </div>
 
+            <!-- College Email -->
             <div class="form-group">
-              <label class="form-label" for="email">College Email ID</label>
+              <label class="form-label" for="email">College Email</label>
               <div class="input-box">
                 <span class="input-icon" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
@@ -145,32 +153,46 @@
                   name="email"
                   type="email"
                   autocomplete="email"
-                  placeholder="student@college.edu"
+                  placeholder="name@college.edu"
+                  aria-describedby="domain-hint email-error"
                   required
                 />
               </div>
+              <p class="field-hint" id="domain-hint">
+                Authorized domains: .edu, .ac.in, .edu.in, .ac.uk, .edu.au
+              </p>
               <p class="field-error" id="email-error" role="alert"></p>
             </div>
 
+            <!-- Student ID -->
             <div class="form-group">
-              <label class="form-label" for="department">Department (Optional)</label>
+              <label class="form-label" for="studentId">Student ID</label>
               <div class="input-box">
                 <span class="input-icon" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
-                    <path d="M6 12v5c3 3 9 3 12 0v-5" />
+                    <rect x="2" y="5" width="20" height="14" rx="2.5" />
+                    <circle cx="8" cy="12" r="2" />
+                    <path d="M13 10h5M13 14h4" />
                   </svg>
                 </span>
                 <input
-                  class="form-input no-right-pad"
-                  id="department"
-                  name="department"
+                  class="form-input no-right-pad uppercase"
+                  id="studentId"
+                  name="studentId"
                   type="text"
-                  placeholder="Computer Science"
+                  maxlength="24"
+                  placeholder="e.g., STU-2026-001"
+                  aria-describedby="studentId-hint studentId-error"
+                  required
                 />
               </div>
+              <p class="field-hint" id="studentId-hint">
+                4–24 characters (letters, numbers, hyphens, or slashes).
+              </p>
+              <p class="field-error" id="studentId-error" role="alert"></p>
             </div>
 
+            <!-- Password -->
             <div class="form-group">
               <label class="form-label" for="password">Password</label>
               <div class="input-box">
@@ -186,7 +208,8 @@
                   name="password"
                   type="password"
                   autocomplete="new-password"
-                  placeholder="At least 8 characters"
+                  placeholder="Create a strong password"
+                  aria-describedby="password-error"
                   required
                 />
                 <button
@@ -196,22 +219,78 @@
                   aria-label="Show password"
                   aria-pressed="false"
                 >
-                  <svg id="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <svg id="eye-icon-password" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" />
                     <circle cx="12" cy="12" r="3" />
                   </svg>
                 </button>
               </div>
+
+              <div class="password-strength" aria-live="polite">
+                <div class="strength-bars" aria-hidden="true">
+                  <span class="strength-bar" data-bar="1"></span>
+                  <span class="strength-bar" data-bar="2"></span>
+                  <span class="strength-bar" data-bar="3"></span>
+                  <span class="strength-bar" data-bar="4"></span>
+                </div>
+                <div class="strength-meta">
+                  <span>Password strength</span>
+                  <strong id="strength-label">Enter password</strong>
+                </div>
+                <ul class="password-rules" aria-label="Password requirements">
+                  <li data-rule="length">8+ chars</li>
+                  <li data-rule="upper">Uppercase</li>
+                  <li data-rule="lower">Lowercase</li>
+                  <li data-rule="number">Number</li>
+                  <li data-rule="special">Symbol</li>
+                </ul>
+              </div>
               <p class="field-error" id="password-error" role="alert"></p>
             </div>
 
+            <!-- Confirm Password -->
+            <div class="form-group">
+              <label class="form-label" for="confirmPassword">Confirm Password</label>
+              <div class="input-box">
+                <span class="input-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" />
+                    <path d="m9 12 2 2 4-4" />
+                  </svg>
+                </span>
+                <input
+                  class="form-input"
+                  id="confirmPassword"
+                  name="confirmPassword"
+                  type="password"
+                  autocomplete="new-password"
+                  placeholder="Re-enter your password"
+                  aria-describedby="confirmPassword-error"
+                  required
+                />
+                <button
+                  class="password-toggle"
+                  id="confirm-password-toggle"
+                  type="button"
+                  aria-label="Show confirm password"
+                  aria-pressed="false"
+                >
+                  <svg id="eye-icon-confirm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                </button>
+              </div>
+              <p class="field-error" id="confirmPassword-error" role="alert"></p>
+            </div>
+
             <button class="btn btn-primary auth-submit" id="register-submit" type="submit">
-              <span id="register-submit-text">Create Account</span>
+              <span id="register-submit-text">Register Student Account</span>
             </button>
           </form>
 
           <p class="auth-footer-switch">
-            Already have an account? <a href="/login">Login here</a>
+            Already registered? <a href="/login">Login here</a>
           </p>
         </section>
       </div>

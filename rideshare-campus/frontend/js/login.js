@@ -75,10 +75,14 @@ function validateEmail() {
       (item) => domain === item || domain.endsWith(`.${item}`)
     );
     if (!allowed) {
+      const genericSuffixes = new Set(['edu', 'ac.in', 'edu.in', 'ac.uk', 'edu.au']);
+      const formattedDomains = authConfig.allowedEmailDomains
+        .map((item) => (genericSuffixes.has(item) || !item.includes('.') ? `.${item}` : item))
+        .join(', ');
       setFieldError(
         emailInput,
         emailError,
-        `Use an approved college email domain (${authConfig.allowedEmailDomains.join(', ')}).`
+        `Use an authorized college email domain (${formattedDomains}).`
       );
       return false;
     }
