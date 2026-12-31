@@ -2,6 +2,13 @@ const mongoose = require('mongoose');
 
 const bookingSchema = new mongoose.Schema(
   {
+    bookingCode: {
+      type: String,
+      required: true,
+      unique: true,
+      uppercase: true,
+      trim: true
+    },
     ride: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Ride',
@@ -18,8 +25,18 @@ const bookingSchema = new mongoose.Schema(
       type: Number,
       required: true,
       min: 1,
-      max: 6,
+      max: 8,
       default: 1
+    },
+    costPerSeat: {
+      type: Number,
+      min: 0,
+      default: 0
+    },
+    totalCost: {
+      type: Number,
+      min: 0,
+      default: 0
     },
     amountSaved: {
       type: Number,

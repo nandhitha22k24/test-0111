@@ -5,6 +5,7 @@ import {
   performLogout,
   saveSession
 } from './api.js';
+import { openBookingModal } from './booking-modal.js';
 
 const sidebar = document.querySelector('#sidebar');
 const backdrop = document.querySelector('#sidebar-backdrop');
@@ -180,7 +181,9 @@ function createRideResultCard(ride) {
 
   const vehicle = document.createElement('span');
   vehicle.className = 'vehicle-label';
-  vehicle.textContent = ride.vehicleModel || 'Campus Compact Sedan';
+  vehicle.textContent = ride.registrationNumber
+    ? `${ride.vehicleModel || 'Campus Compact Sedan'} · ${ride.registrationNumber}`
+    : ride.vehicleModel || 'Campus Compact Sedan';
   bottom.append(vehicle);
 
   const isOwner = currentUser && ride.driver && String(ride.driver) === String(currentUser.id);
@@ -189,28 +192,25 @@ function createRideResultCard(ride) {
     badge.className = 'pill-badge';
     badge.textContent = 'Your Ride';
     bottom.append(badge);
-  } else {
+  } else if (ride.seatsAvailable > 0) {
     const bookBtn = document.createElement('button');
     bookBtn.type = 'button';
     bookBtn.className = 'btn btn-primary btn-sm';
-    bookBtn.textContent = 'Book Seat';
-    bookBtn.addEventListener('click', async () => {
-      bookBtn.disabled = true;
-      bookBtn.textContent = 'Booking…';
-      try {
-        const res = await apiRequest(`/api/rides/${encodeURIComponent(ride._id)}/book`, {
-          method: 'POST',
-          body: JSON.stringify({ seatsBooked: 1 })
-        });
-        showAlert(res.message || 'Seat booked! Check My Bookings in your dashboard.', 'success');
-        await runSearch();
-      } catch (error) {
-        showAlert(error.message, 'error');
-        bookBtn.disabled = false;
-        bookBtn.textContent = 'Book Seat';
-      }
+    bookBtn.textContent = 'Book Ride';
+    bookBtn.addEventListener('click', () => {
+      openBookingModal(ride, {
+        onSuccess: async (res) => {
+          showAlert(res.message || 'Booking confirmed!', 'success');
+          await runSearch();
+        }
+      });
     });
     bottom.append(bookBtn);
+  } else {
+    const fullBadge = document.createElement('span');
+    fullBadge.className = 'pill-badge';
+    fullBadge.textContent = 'Fully Booked';
+    bottom.append(fullBadge);
   }
 
   card.append(header, routeStrip, chips, bottom);

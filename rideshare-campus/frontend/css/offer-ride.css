@@ -1,0 +1,283 @@
+/* Offer a Ride Page — RideShare Campus */
+
+.offer-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 0.75fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.offer-form {
+  display: grid;
+  gap: 18px;
+}
+
+.offer-section-title {
+  margin: 4px 0 -4px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--blue-600);
+}
+
+.dash-input.uppercase {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.dash-input.invalid {
+  border-color: #e11d48;
+  background: #fff9fa;
+}
+
+.field-error-inline {
+  margin: 4px 0 0;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--danger);
+}
+
+.field-error-inline:empty {
+  display: none;
+}
+
+/* Fuel-Sharing Toggle Card */
+.fuel-toggle-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #eff6ff 0%, #f8fbff 100%);
+  border: 1.5px solid var(--blue-200);
+}
+
+.fuel-toggle-copy strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 0.96rem;
+  color: var(--navy-900);
+  margin-bottom: 3px;
+}
+
+.fuel-toggle-copy span {
+  display: block;
+  font-size: 0.82rem;
+  color: var(--text-body);
+}
+
+.toggle-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 54px;
+  height: 30px;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.toggle-switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.toggle-slider {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: #cbd5e1;
+  transition: background-color 0.2s ease;
+}
+
+.toggle-slider::before {
+  content: '';
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  left: 3px;
+  top: 3px;
+  border-radius: 50%;
+  background: var(--white);
+  box-shadow: 0 2px 6px rgba(15, 42, 86, 0.2);
+  transition: transform 0.2s ease;
+}
+
+.toggle-switch input:checked + .toggle-slider {
+  background: linear-gradient(135deg, #1d4ed8 0%, #3b82f6 100%);
+}
+
+.toggle-switch input:checked + .toggle-slider::before {
+  transform: translateX(24px);
+}
+
+.toggle-switch input:focus-visible + .toggle-slider {
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.22);
+}
+
+/* Live Preview Card */
+.preview-sticky {
+  position: sticky;
+  top: calc(var(--topbar-height) + 22px);
+}
+
+.ride-preview-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+}
+
+.preview-banner {
+  padding: 20px 22px;
+  color: var(--white);
+  background:
+    linear-gradient(125deg, rgba(9, 24, 51, 0.92), rgba(37, 99, 235, 0.78)),
+    url('/assets/campus-car.jpg') center / cover no-repeat;
+}
+
+.preview-banner small {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 10px;
+}
+
+.preview-banner h4 {
+  margin: 0 0 4px;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+}
+
+.preview-banner p {
+  margin: 0;
+  font-size: 0.84rem;
+  color: #dbeafe;
+}
+
+.preview-body {
+  padding: 20px 22px;
+  display: grid;
+  gap: 14px;
+}
+
+.preview-cost-box {
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.preview-cost-box.free {
+  background: var(--blue-50);
+  border-color: var(--blue-200);
+}
+
+.preview-cost-box span {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #065f46;
+}
+
+.preview-cost-box.free span {
+  color: var(--navy-800);
+}
+
+.preview-cost-box strong {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #047857;
+}
+
+.preview-cost-box.free strong {
+  color: var(--blue-600);
+}
+
+/* Success Toast Notification */
+.toast-banner {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 120;
+  max-width: 400px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px 18px;
+  border-radius: 15px;
+  background: #0f2a56;
+  color: var(--white);
+  box-shadow: 0 20px 44px rgba(9, 24, 51, 0.34);
+  border: 1px solid rgba(147, 197, 253, 0.35);
+  animation: slideUp 0.25s ease;
+}
+
+.toast-banner[hidden] {
+  display: none;
+}
+
+.toast-banner .toast-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #10b981;
+  color: var(--white);
+  flex-shrink: 0;
+}
+
+.toast-banner strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 0.94rem;
+  margin-bottom: 2px;
+}
+
+.toast-banner span {
+  font-size: 0.82rem;
+  color: #dbeafe;
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 1080px) {
+  .offer-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .preview-sticky {
+    position: static;
+  }
+}
+
+@media (max-width: 540px) {
+  .toast-banner {
+    left: 14px;
+    right: 14px;
+    bottom: 14px;
+    max-width: none;
+  }
+}

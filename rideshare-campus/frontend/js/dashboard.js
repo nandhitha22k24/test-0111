@@ -5,6 +5,7 @@ import {
   performLogout,
   saveSession
 } from './api.js';
+import { openBookingModal } from './booking-modal.js';
 
 const VIEW_TITLES = {
   dashboard: 'Dashboard',
@@ -213,24 +214,18 @@ function createRideCard(ride, compact = false) {
   const isOwner = currentUser && ride.driver && String(ride.driver) === String(currentUser.id);
   const isAdmin = currentUser?.role === 'admin';
 
-  if (!compact && !isOwner && ride.seatsAvailable > 0) {
+  if (!isOwner && ride.seatsAvailable > 0) {
     const bookBtn = document.createElement('button');
     bookBtn.type = 'button';
     bookBtn.className = 'btn btn-primary btn-sm';
-    bookBtn.textContent = 'Book Seat';
-    bookBtn.addEventListener('click', async () => {
-      bookBtn.disabled = true;
-      try {
-        const res = await apiRequest(`/api/rides/${encodeURIComponent(ride._id)}/book`, {
-          method: 'POST',
-          body: JSON.stringify({ seatsBooked: 1 })
-        });
-        showAlert(res.message || 'Seat booked!', 'success');
-        await Promise.all([loadDashboardStats(), loadRides(), loadBookings()]);
-      } catch (error) {
-        showAlert(error.message, 'error');
-        bookBtn.disabled = false;
-      }
+    bookBtn.textContent = 'Book Ride';
+    bookBtn.addEventListener('click', () => {
+      openBookingModal(ride, {
+        onSuccess: async (res) => {
+          showAlert(res.message || 'Booking confirmed!', 'success');
+          await Promise.all([loadDashboardStats(), loadRides(), loadBookings()]);
+        }
+      });
     });
     actions.append(bookBtn);
   }
@@ -334,7 +329,8 @@ async function loadBookings() {
         : 'Campus Ride (archived)';
       const meta = document.createElement('div');
       meta.className = 'ride-meta';
-      meta.textContent = `${b.seatsBooked} seat(s) · Saved ${formatCurrency(b.amountSaved)} · ${b.co2SavedKg.toFixed(1)} kg CO₂ · Status: ${b.status}`;
+      const codePart = b.bookingCode ? `Code: ${b.bookingCode} · ` : '';
+      meta.textContent = `${codePart}${b.seatsBooked} seat(s) · Saved ${formatCurrency(b.amountSaved)} · ${Number(b.co2SavedKg || 0).toFixed(1)} kg CO₂ · Status: ${b.status}`;
       card.append(title, meta);
       container.append(card);
     });

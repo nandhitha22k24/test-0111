@@ -1,10 +1,17 @@
+const crypto = require('crypto');
 const Ride = require('../models/Ride');
 const Booking = require('../models/Booking');
 const AppError = require('../utils/AppError');
 const { CO2_KG_PER_KM, ESTIMATED_SOLO_COST_PER_KM } = require('./dashboardController');
 
+const REGISTRATION_PATTERN = /^[A-Za-z0-9][A-Za-z0-9\s-]{3,23}$/;
+
 function escapeRegex(value) {
   return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function generateBookingCode() {
+  return `RSC-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
 }
 
 function buildDateRange(dateStr, timeStr) {
@@ -31,8 +38,9 @@ function buildDateRange(dateStr, timeStr) {
       }
       const [hours, minutes] = timeStr.split(':').map(Number);
       const requested = new Date(year, month - 1, day, hours, minutes, 0, 0);
-      // Match rides departing within 30 min prior up to end of the selected day
-      const windowStart = new Date(Math.max(startOfDay.getTime(), requested.getTime() - 30 * 60 * 1000));
+      const windowStart = new Date(
+        Math.max(startOfDay.getTime(), requested.getTime() - 30 * 60 * 1000)
+      );
       return { $gte: windowStart, $lte: endOfDay };
     }
 
@@ -40,6 +48,42 @@ function buildDateRange(dateStr, timeStr) {
   }
 
   return { $gte: new Date() };
+}
+
+function parseDepartureInput(body) {
+  const travelDate = String(body.travelDate || '').trim();
+  const departureTime = String(body.departureTime || '').trim();
+
+  if (travelDate && departureTime) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(travelDate)) {
+      throw new AppError('Travel date must be in YYYY-MM-DD format.', 400, 'INVALID_DATE');
+    }
+    if (!/^\d{2}:\d{2}$/.test(departureTime)) {
+      throw new AppError('Departure time must be in HH:MM format.', 400, 'INVALID_TIME');
+    }
+    const [year, month, day] = travelDate.split('-').map(Number);
+    const [hours, minutes] = departureTime.split(':').map(Number);
+    const dt = new Date(year, month - 1, day, hours, minutes, 0, 0);
+    if (Number.isNaN(dt.getTime())) {
+      throw new AppError('Please provide a valid travel date and departure time.', 400, 'INVALID_DATE');
+    }
+    return { departureAt: dt, travelDate, departureTime };
+  }
+
+  if (body.departureAt) {
+    const dt = new Date(body.departureAt);
+    if (Number.isNaN(dt.getTime())) {
+      throw new AppError('Please provide a valid departure date and time.', 400, 'INVALID_DATE');
+    }
+    const pad = (n) => String(n).padStart(2, '0');
+    return {
+      departureAt: dt,
+      travelDate: `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())}`,
+      departureTime: `${pad(dt.getHours())}:${pad(dt.getMinutes())}`
+    };
+  }
+
+  throw new AppError('Travel date and departure time are required.', 400, 'INVALID_DATE');
 }
 
 async function listRides(req, res) {
@@ -59,9 +103,8 @@ async function searchRides(req, res) {
   const to = String(req.query.to || '').trim();
   const date = String(req.query.date || '').trim();
   const time = String(req.query.time || '').trim();
-  const seatsParam = req.query.seats !== undefined && req.query.seats !== ''
-    ? Number(req.query.seats)
-    : 1;
+  const seatsParam =
+    req.query.seats !== undefined && req.query.seats !== '' ? Number(req.query.seats) : 1;
 
   if (!Number.isInteger(seatsParam) || seatsParam < 1 || seatsParam > 8) {
     throw new AppError('Requested seats must be a whole number between 1 and 8.', 400, 'INVALID_SEATS');
@@ -96,10 +139,7 @@ async function searchRides(req, res) {
 }
 
 async function listMyRides(req, res) {
-  const rides = await Ride.find({ driver: req.user._id })
-    .sort({ departureAt: -1 })
-    .lean();
-
+  const rides = await Ride.find({ driver: req.user._id }).sort({ departureAt: -1 }).lean();
   res.json(rides);
 }
 
@@ -115,20 +155,45 @@ async function listMyBookings(req, res) {
 async function createRide(req, res) {
   const origin = String(req.body.origin || '').trim();
   const destination = String(req.body.destination || '').trim();
-  const departureAt = new Date(req.body.departureAt);
+  const vehicleModel = String(req.body.vehicleModel || '').trim();
+  const registrationNumber = String(req.body.registrationNumber || '').trim().toUpperCase();
   const seatsAvailable = Number(req.body.seatsAvailable);
   const distanceKm = req.body.distanceKm ? Number(req.body.distanceKm) : 8;
-  const costShare =
-    req.body.costShare !== undefined && req.body.costShare !== ''
-      ? Number(req.body.costShare)
-      : 0;
-  const vehicleModel = String(req.body.vehicleModel || '').trim();
+  const fuelSharingEnabled =
+    req.body.fuelSharingEnabled !== undefined
+      ? Boolean(req.body.fuelSharingEnabled)
+      : true;
+  const estimatedFuelCost =
+    req.body.estimatedFuelCost !== undefined && req.body.estimatedFuelCost !== ''
+      ? Number(req.body.estimatedFuelCost)
+      : req.body.costShare !== undefined && req.body.costShare !== ''
+        ? Number(req.body.costShare)
+        : 0;
 
-  if (!origin || !destination) {
-    throw new AppError('Starting point and destination are required.', 400, 'INVALID_ROUTE');
+  if (!origin || origin.length < 2) {
+    throw new AppError('Please enter a valid starting location.', 400, 'INVALID_ORIGIN');
   }
-  if (Number.isNaN(departureAt.getTime())) {
-    throw new AppError('Please provide a valid departure date and time.', 400, 'INVALID_DATE');
+  if (!destination || destination.length < 2) {
+    throw new AppError('Please enter a valid destination.', 400, 'INVALID_DESTINATION');
+  }
+  if (origin.toLowerCase() === destination.toLowerCase()) {
+    throw new AppError('Starting location and destination must be different.', 400, 'SAME_ROUTE');
+  }
+
+  const { departureAt, travelDate, departureTime } = parseDepartureInput(req.body);
+  if (departureAt.getTime() < Date.now() - 60 * 1000) {
+    throw new AppError('Departure date and time must be in the future.', 400, 'PAST_DEPARTURE');
+  }
+
+  if (vehicleModel && (vehicleModel.length < 2 || vehicleModel.length > 80)) {
+    throw new AppError('Car model must be between 2 and 80 characters.', 400, 'INVALID_VEHICLE');
+  }
+  if (registrationNumber && !REGISTRATION_PATTERN.test(registrationNumber)) {
+    throw new AppError(
+      'Registration details must be 4–24 characters using letters, numbers, spaces, or hyphens.',
+      400,
+      'INVALID_REGISTRATION'
+    );
   }
   if (!Number.isInteger(seatsAvailable) || seatsAvailable < 1 || seatsAvailable > 8) {
     throw new AppError('Available seats must be a whole number between 1 and 8.', 400, 'INVALID_SEATS');
@@ -136,70 +201,132 @@ async function createRide(req, res) {
   if (Number.isNaN(distanceKm) || distanceKm < 0.5 || distanceKm > 500) {
     throw new AppError('Distance must be between 0.5 km and 500 km.', 400, 'INVALID_DISTANCE');
   }
-  if (Number.isNaN(costShare) || costShare < 0 || costShare > 500) {
-    throw new AppError('Cost share must be between 0 and 500.', 400, 'INVALID_COST');
+  if (Number.isNaN(estimatedFuelCost) || estimatedFuelCost < 0 || estimatedFuelCost > 5000) {
+    throw new AppError('Estimated fuel cost must be between 0 and 5000.', 400, 'INVALID_FUEL_COST');
   }
+
+  // Split fuel cost fairly across driver + available passenger seats when enabled.
+  const costShare = fuelSharingEnabled
+    ? Number((estimatedFuelCost / (seatsAvailable + 1)).toFixed(2))
+    : 0;
 
   const ride = await Ride.create({
     origin,
     destination,
+    travelDate,
+    departureTime,
     departureAt,
+    vehicleModel: vehicleModel || 'Campus Compact Sedan',
+    registrationNumber,
+    totalSeats: seatsAvailable,
     seatsAvailable,
     distanceKm,
+    estimatedFuelCost,
+    fuelSharingEnabled,
     costShare,
-    vehicleModel: vehicleModel || 'Campus Compact Sedan',
     driverName: req.user.fullName,
     driver: req.user._id
   });
 
-  res.status(201).json(ride);
+  res.status(201).json({
+    message: 'Your ride has been posted successfully!',
+    ride
+  });
 }
 
 async function bookRide(req, res) {
   const seatsBooked = Number(req.body.seatsBooked || 1);
-  if (!Number.isInteger(seatsBooked) || seatsBooked < 1 || seatsBooked > 6) {
-    throw new AppError('Seats to book must be between 1 and 6.', 400, 'INVALID_SEATS');
+  if (!Number.isInteger(seatsBooked) || seatsBooked < 1 || seatsBooked > 8) {
+    throw new AppError('Please choose a valid number of seats (1–8).', 400, 'INVALID_SEATS');
   }
 
-  const ride = await Ride.findById(req.params.id);
-  if (!ride || ride.status === 'cancelled') {
+  // First check existence and self-booking before atomic decrement.
+  const existing = await Ride.findById(req.params.id).lean();
+  if (!existing || existing.status === 'cancelled') {
     throw new AppError('Ride not found or no longer active.', 404, 'RIDE_NOT_FOUND');
   }
 
-  if (ride.driver && ride.driver.toString() === req.user._id.toString()) {
+  if (existing.driver && existing.driver.toString() === req.user._id.toString()) {
     throw new AppError('You cannot book a seat on your own ride.', 400, 'SELF_BOOKING');
   }
 
-  if (ride.seatsAvailable < seatsBooked) {
+  if (existing.seatsAvailable < seatsBooked) {
     throw new AppError(
-      `Only ${ride.seatsAvailable} seat${ride.seatsAvailable === 1 ? '' : 's'} left on this ride.`,
+      existing.seatsAvailable === 0
+        ? 'This ride is fully booked. No seats remaining.'
+        : `Only ${existing.seatsAvailable} seat${existing.seatsAvailable === 1 ? '' : 's'} left on this ride.`,
       409,
       'INSUFFICIENT_SEATS'
     );
   }
 
-  const distance = ride.distanceKm || 8;
+  // Atomic conditional decrement in MongoDB prevents race-condition overbooking.
+  const updatedRide = await Ride.findOneAndUpdate(
+    {
+      _id: req.params.id,
+      status: { $ne: 'cancelled' },
+      seatsAvailable: { $gte: seatsBooked }
+    },
+    { $inc: { seatsAvailable: -seatsBooked } },
+    { new: true }
+  );
+
+  if (!updatedRide) {
+    throw new AppError(
+      'Sorry, those seats were just booked by another student. Please choose fewer seats or another ride.',
+      409,
+      'INSUFFICIENT_SEATS'
+    );
+  }
+
+  const distance = updatedRide.distanceKm || 8;
+  const costPerSeat = updatedRide.fuelSharingEnabled === false ? 0 : Number(updatedRide.costShare || 0);
+  const totalCost = Number((costPerSeat * seatsBooked).toFixed(2));
   const soloCost = distance * ESTIMATED_SOLO_COST_PER_KM;
-  const perSeatSavings = Math.max(1, soloCost - (ride.costShare || 0));
+  const perSeatSavings = Math.max(0.5, soloCost - costPerSeat);
   const amountSaved = Number((perSeatSavings * seatsBooked).toFixed(2));
   const co2SavedKg = Number((distance * CO2_KG_PER_KM * seatsBooked).toFixed(2));
+  const bookingCode = generateBookingCode();
 
-  ride.seatsAvailable -= seatsBooked;
-  await ride.save();
+  let booking;
+  try {
+    booking = await Booking.create({
+      bookingCode,
+      ride: updatedRide._id,
+      passenger: req.user._id,
+      seatsBooked,
+      costPerSeat,
+      totalCost,
+      amountSaved,
+      co2SavedKg,
+      status: 'confirmed'
+    });
+  } catch (err) {
+    // Roll back seat reservation if booking record creation fails.
+    await Ride.findByIdAndUpdate(updatedRide._id, { $inc: { seatsAvailable: seatsBooked } });
+    throw err;
+  }
 
-  const booking = await Booking.create({
-    ride: ride._id,
-    passenger: req.user._id,
-    seatsBooked,
-    amountSaved,
-    co2SavedKg,
-    status: 'confirmed'
-  });
-
-  res.status(201).json({
-    message: 'Seat booked successfully!',
+  return res.status(201).json({
+    message: `Booking confirmed! Code: ${bookingCode}`,
     booking,
-    remainingSeats: ride.seatsAvailable
+    remainingSeats: updatedRide.seatsAvailable,
+    confirmation: {
+      bookingCode,
+      rideId: updatedRide._id,
+      origin: updatedRide.origin,
+      destination: updatedRide.destination,
+      departureAt: updatedRide.departureAt,
+      driverName: updatedRide.driverName,
+      vehicleModel: updatedRide.vehicleModel,
+      registrationNumber: updatedRide.registrationNumber || 'Verified Campus Vehicle',
+      seatsBooked,
+      costPerSeat,
+      totalCost,
+      amountSaved,
+      co2SavedKg,
+      remainingSeats: updatedRide.seatsAvailable
+    }
   });
 }
 
