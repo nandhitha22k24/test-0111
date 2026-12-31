@@ -63,6 +63,10 @@
       </header>
 
       <main class="dash-content">
+        <div class="alert" id="admin-alert" role="status" hidden style="margin-bottom: 18px;">
+          <span id="admin-alert-text"></span>
+        </div>
+
         <!-- Admin KPI Cards -->
         <section class="stats-grid">
           <article class="stat-card navy">
@@ -110,6 +114,61 @@
             </div>
           </section>
         </div>
+
+        <!-- Student Accounts Management -->
+        <section class="panel-card" style="margin-top: 24px;">
+          <div class="panel-head">
+            <div>
+              <h3>Student Accounts &amp; Verification</h3>
+              <p class="panel-sub">Search, verify, update role/status, or remove student accounts.</p>
+            </div>
+            <input class="dash-input" id="user-search" type="search" placeholder="Search name, email, or ID…" style="max-width: 280px;" />
+          </div>
+          <div style="overflow-x: auto;">
+            <table style="width:100%;border-collapse:collapse;font-size:0.86rem;">
+              <thead>
+                <tr style="text-align:left;border-bottom:2px solid var(--border);color:var(--text-muted);">
+                  <th style="padding:10px 8px;">Name</th>
+                  <th style="padding:10px 8px;">Email</th>
+                  <th style="padding:10px 8px;">Student ID</th>
+                  <th style="padding:10px 8px;">Verified</th>
+                  <th style="padding:10px 8px;">Role</th>
+                  <th style="padding:10px 8px;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admin-users-body">
+                <tr><td colspan="6" style="padding:16px;text-align:center;color:var(--text-muted);">Loading accounts…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Ride Monitoring Management -->
+        <section class="panel-card" style="margin-top: 24px;">
+          <div class="panel-head">
+            <div>
+              <h3>Ride Monitoring</h3>
+              <p class="panel-sub">Search, update status, or remove posted campus rides.</p>
+            </div>
+            <input class="dash-input" id="ride-search" type="search" placeholder="Search route, driver, or plate…" style="max-width: 280px;" />
+          </div>
+          <div style="overflow-x: auto;">
+            <table style="width:100%;border-collapse:collapse;font-size:0.86rem;">
+              <thead>
+                <tr style="text-align:left;border-bottom:2px solid var(--border);color:var(--text-muted);">
+                  <th style="padding:10px 8px;">Route</th>
+                  <th style="padding:10px 8px;">Driver</th>
+                  <th style="padding:10px 8px;">Seats</th>
+                  <th style="padding:10px 8px;">Status</th>
+                  <th style="padding:10px 8px;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admin-rides-body">
+                <tr><td colspan="5" style="padding:16px;text-align:center;color:var(--text-muted);">Loading rides…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
       </main>
     </div>
   </body>
