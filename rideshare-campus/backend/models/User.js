@@ -70,6 +70,11 @@ const userSchema = new mongoose.Schema(
       type: Boolean,
       default: true
     },
+    walletBalance: {
+      type: Number,
+      default: 25,
+      min: [0, 'Wallet balance cannot be negative.']
+    },
     failedLoginAttempts: {
       type: Number,
       default: 0,

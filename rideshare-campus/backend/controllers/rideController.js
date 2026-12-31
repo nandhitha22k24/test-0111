@@ -3,6 +3,8 @@ const Ride = require('../models/Ride');
 const Booking = require('../models/Booking');
 const AppError = require('../utils/AppError');
 const { CO2_KG_PER_KM, ESTIMATED_SOLO_COST_PER_KM } = require('./dashboardController');
+const { createNotification } = require('./notificationController');
+const { recordCredit, recordDebit } = require('./walletController');
 
 const REGISTRATION_PATTERN = /^[A-Za-z0-9][A-Za-z0-9\s-]{3,23}$/;
 
@@ -204,6 +206,38 @@ async function cancelBooking(req, res) {
     { new: true }
   );
 
+  // Refund passenger wallet if payment was charged
+  if (booking.totalCost > 0) {
+    await recordCredit({
+      userId: req.user._id,
+      amount: booking.totalCost,
+      type: 'refund',
+      description: `Refund for cancelled booking ${booking.bookingCode}`,
+      relatedRide: booking.ride,
+      relatedBooking: booking._id
+    });
+  }
+
+  await createNotification({
+    userId: req.user._id,
+    type: 'cancellation',
+    title: `Booking ${booking.bookingCode} cancelled`,
+    body: updatedRide
+      ? `Your seat(s) on ${updatedRide.origin} → ${updatedRide.destination} have been cancelled.`
+      : 'Your booking was cancelled.',
+    link: '/my-bookings'
+  });
+
+  if (updatedRide?.driver) {
+    await createNotification({
+      userId: updatedRide.driver,
+      type: 'cancellation',
+      title: 'Passenger cancelled a seat',
+      body: `${req.user.fullName} cancelled ${booking.seatsBooked} seat(s) on ${updatedRide.origin} → ${updatedRide.destination}.`,
+      link: '/dashboard'
+    });
+  }
+
   return res.json({
     message: 'Booking cancelled and seats restored.',
     booking,
@@ -360,10 +394,54 @@ async function bookRide(req, res) {
       co2SavedKg,
       status: 'confirmed'
     });
+
+    if (totalCost > 0) {
+      await recordDebit({
+        userId: req.user._id,
+        amount: totalCost,
+        type: 'ride_payment',
+        description: `Ride payment (${bookingCode}): ${updatedRide.origin} → ${updatedRide.destination}`,
+        relatedRide: updatedRide._id,
+        relatedBooking: booking._id
+      });
+
+      if (updatedRide.driver) {
+        await recordCredit({
+          userId: updatedRide.driver,
+          amount: totalCost,
+          type: 'fuel_contribution',
+          description: `Fuel contribution from ${req.user.fullName} (${bookingCode})`,
+          relatedRide: updatedRide._id,
+          relatedBooking: booking._id
+        });
+      }
+    }
   } catch (err) {
-    // Roll back seat reservation if booking record creation fails.
+    // Roll back seat reservation if booking or wallet update fails.
     await Ride.findByIdAndUpdate(updatedRide._id, { $inc: { seatsAvailable: seatsBooked } });
+    if (booking) {
+      await Booking.findByIdAndDelete(booking._id).catch(() => {});
+    }
     throw err;
+  }
+
+  // Send booking confirmation notifications to passenger and driver
+  await createNotification({
+    userId: req.user._id,
+    type: 'booking',
+    title: `Booking confirmed (${bookingCode})`,
+    body: `${seatsBooked} seat(s) reserved on ${updatedRide.origin} → ${updatedRide.destination}.`,
+    link: '/my-bookings'
+  });
+
+  if (updatedRide.driver) {
+    await createNotification({
+      userId: updatedRide.driver,
+      type: 'booking',
+      title: 'New seat booked on your ride',
+      body: `${req.user.fullName} booked ${seatsBooked} seat(s) on ${updatedRide.origin} → ${updatedRide.destination}.`,
+      link: '/dashboard'
+    });
   }
 
   return res.status(201).json({

@@ -6,6 +6,7 @@ import {
   saveSession
 } from './api.js';
 import { openBookingModal } from './booking-modal.js';
+import { initNotificationBell } from './notifications.js';
 
 const VIEW_TITLES = {
   dashboard: 'Dashboard',
@@ -240,6 +241,7 @@ function createRideCard(ride, compact = false) {
         await apiRequest(`/api/rides/${encodeURIComponent(ride._id)}`, { method: 'DELETE' });
         showAlert('Ride removed.', 'info');
         await Promise.all([loadDashboardStats(), loadRides()]);
+    initNotificationBell('#notif-mount');
       } catch (error) {
         showAlert(error.message, 'error');
       }
@@ -388,6 +390,7 @@ offerRideForm?.addEventListener('submit', async (event) => {
     offerRideForm.elements.costShare.value = 2;
     showAlert('Ride posted! Dashboard statistics updated.', 'success');
     await Promise.all([loadDashboardStats(), loadRides()]);
+    initNotificationBell('#notif-mount');
     switchView('find-ride');
   } catch (error) {
     showAlert(error.message, 'error');
@@ -414,6 +417,7 @@ async function bootstrap() {
     }
 
     await Promise.all([loadDashboardStats(), loadRides()]);
+    initNotificationBell('#notif-mount');
   } catch (error) {
     if (error.status === 401) {
       clearSession();

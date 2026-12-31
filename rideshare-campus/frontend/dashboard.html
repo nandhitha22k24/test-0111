@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="/css/styles.css" />
     <link rel="stylesheet" href="/css/dashboard.css" />
     <link rel="stylesheet" href="/css/booking-modal.css" />
+    <link rel="stylesheet" href="/css/wallet.css" />
     <script type="module" src="/js/dashboard.js"></script>
   </head>
   <body class="dash-body">
@@ -88,14 +89,14 @@
           <span>Chat &amp; Notifications</span>
         </button>
 
-        <button class="sidebar-item" type="button" data-view="wallet">
+        <a class="sidebar-item" href="/wallet">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4" />
             <path d="M3 5v14a2 2 0 0 0 2 2h16v-5" />
             <path d="M18 12a2 2 0 0 0 0 4h4v-4Z" />
           </svg>
           <span>Wallet</span>
-        </button>
+        </a>
 
         <span class="nav-section-label">Trust &amp; Account</span>
 
@@ -148,12 +149,7 @@
         </div>
 
         <div class="topbar-right">
-          <button class="icon-btn" id="topbar-notify" type="button" aria-label="Chat and Notifications" data-goto="chat-notifications">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
-              <path d="M13.73 21a2 2 0 0 1-3.46 0" />
-            </svg>
-          </button>
+          <div id="notif-mount"></div>
 
           <div class="topbar-user">
             <span class="user-avatar" id="topbar-avatar">RS</span>

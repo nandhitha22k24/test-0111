@@ -12,6 +12,8 @@ const authRoutes = require('./routes/authRoutes');
 const rideRoutes = require('./routes/rideRoutes');
 const dashboardRoutes = require('./routes/dashboardRoutes');
 const chatRoutes = require('./routes/chatRoutes');
+const notificationRoutes = require('./routes/notificationRoutes');
+const walletRoutes = require('./routes/walletRoutes');
 const { requirePageAuth } = require('./middleware/authMiddleware');
 const { securityHeaders } = require('./middleware/security');
 const errorHandler = require('./middleware/errorHandler');
@@ -43,6 +45,8 @@ app.use('/api/auth', authRoutes);
 app.use('/api/rides', rideRoutes);
 app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/chat', chatRoutes);
+app.use('/api/notifications', notificationRoutes);
+app.use('/api/wallet', walletRoutes);
 
 // Block direct unauthenticated static access to protected pages before express.static serves them
 app.get('/dashboard.html', requirePageAuth, (req, res) => {
@@ -62,6 +66,9 @@ app.get('/live-tracking.html', requirePageAuth, (req, res) => {
 });
 app.get('/chat.html', requirePageAuth, (req, res) => {
   res.sendFile(path.join(frontendDir, 'chat.html'));
+});
+app.get('/wallet.html', requirePageAuth, (req, res) => {
+  res.sendFile(path.join(frontendDir, 'wallet.html'));
 });
 
 // Static assets & public frontend pages
@@ -103,6 +110,10 @@ app.get('/live-tracking', requirePageAuth, (req, res) => {
 
 app.get('/chat', requirePageAuth, (req, res) => {
   res.sendFile(path.join(frontendDir, 'chat.html'));
+});
+
+app.get('/wallet', requirePageAuth, (req, res) => {
+  res.sendFile(path.join(frontendDir, 'wallet.html'));
 });
 
 // Handle unknown API endpoints cleanly
