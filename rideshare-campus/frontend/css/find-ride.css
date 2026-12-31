@@ -1,0 +1,407 @@
+/* Find a Ride Page — RideShare Campus */
+
+.search-hero-card {
+  background:
+    linear-gradient(
+      115deg,
+      rgba(9, 24, 51, 0.94) 0%,
+      rgba(15, 42, 86, 0.88) 58%,
+      rgba(37, 99, 235, 0.72) 100%
+    ),
+    url('/assets/campus-bg.jpg') center / cover no-repeat;
+  border-radius: 22px;
+  padding: 28px 30px;
+  color: var(--white);
+  box-shadow: var(--shadow-md);
+  margin-bottom: 24px;
+}
+
+.search-hero-head {
+  margin-bottom: 20px;
+}
+
+.search-hero-head h2 {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-size: clamp(1.45rem, 2.4vw, 1.9rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.search-hero-head p {
+  margin: 0;
+  color: #dbeafe;
+  font-size: 0.92rem;
+}
+
+.ride-search-form {
+  background: rgba(255, 255, 255, 0.97);
+  border-radius: 18px;
+  padding: 18px;
+  box-shadow: 0 14px 36px rgba(6, 18, 40, 0.25);
+  display: grid;
+  grid-template-columns: 1.2fr 1.2fr 1fr 0.8fr 0.58fr auto;
+  gap: 12px;
+  align-items: end;
+}
+
+.search-field {
+  display: grid;
+  gap: 6px;
+}
+
+.search-field label {
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--navy-800);
+}
+
+.search-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.search-input-wrap svg {
+  position: absolute;
+  left: 12px;
+  width: 17px;
+  height: 17px;
+  color: var(--blue-600);
+  pointer-events: none;
+}
+
+.search-input {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 12px 10px 38px;
+  border-radius: 11px;
+  border: 1.5px solid var(--border-strong);
+  background: #f8fbff;
+  color: var(--navy-900);
+  font-size: 0.9rem;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+}
+
+.search-input.no-icon {
+  padding-left: 12px;
+}
+
+.search-input:focus {
+  outline: none;
+  background: var(--white);
+  border-color: var(--blue-600);
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+}
+
+.search-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.search-submit {
+  min-height: 46px;
+  padding: 0 22px;
+}
+
+/* Results Toolbar */
+.results-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.results-toolbar h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--navy-900);
+}
+
+.results-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.clear-filter-btn {
+  padding: 6px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--border-strong);
+  background: var(--white);
+  color: var(--navy-800);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.clear-filter-btn:hover {
+  background: var(--blue-50);
+  border-color: var(--blue-400);
+}
+
+/* Rich Ride Result Cards */
+.search-results-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.ride-result-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 20px 22px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.ride-result-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--blue-200);
+}
+
+/* Driver Header */
+.driver-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.driver-profile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.driver-avatar {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--blue-100);
+  background: linear-gradient(135deg, #0f2a56 0%, #2563eb 100%);
+  color: var(--white);
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1rem;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(15, 42, 86, 0.14);
+}
+
+.driver-info {
+  min-width: 0;
+}
+
+.driver-name {
+  margin: 0 0 3px;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--navy-900);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.driver-sub {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.79rem;
+  color: var(--text-muted);
+}
+
+.rating-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  color: #b45309;
+  font-weight: 700;
+  font-size: 0.76rem;
+}
+
+.rating-pill svg {
+  width: 12px;
+  height: 12px;
+  fill: #f59e0b;
+  stroke: #f59e0b;
+}
+
+.cost-badge {
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.cost-badge strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--navy-900);
+  line-height: 1.05;
+}
+
+.cost-badge span {
+  font-size: 0.71rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+/* Route Visual Strip */
+.route-strip {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 16px;
+  border-radius: 14px;
+  background: var(--ice-bg);
+  border: 1px solid var(--border);
+}
+
+.route-point {
+  min-width: 0;
+}
+
+.route-point small {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  margin-bottom: 2px;
+}
+
+.route-point strong {
+  display: block;
+  font-size: 0.91rem;
+  color: var(--navy-900);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.route-connector {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--blue-600);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.route-connector .line {
+  width: 22px;
+  height: 2px;
+  background: var(--blue-400);
+  border-radius: 2px;
+}
+
+/* Meta & Footer */
+.ride-detail-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.detail-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: #f4f8fd;
+  border: 1px solid var(--border);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-body);
+}
+
+.detail-chip svg {
+  width: 14px;
+  height: 14px;
+  color: var(--blue-600);
+}
+
+.detail-chip.seats {
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+  color: #047857;
+}
+
+.detail-chip.seats svg {
+  color: #059669;
+}
+
+.ride-card-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--ice-bg);
+}
+
+.vehicle-label {
+  font-size: 0.79rem;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+@media (max-width: 1240px) {
+  .ride-search-form {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .search-submit {
+    width: 100%;
+  }
+}
+
+@media (max-width: 1040px) {
+  .search-results-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .search-hero-card {
+    padding: 20px 16px;
+  }
+
+  .ride-search-form {
+    grid-template-columns: 1fr;
+    padding: 14px;
+  }
+
+  .route-strip {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .route-connector {
+    justify-content: flex-start;
+  }
+}

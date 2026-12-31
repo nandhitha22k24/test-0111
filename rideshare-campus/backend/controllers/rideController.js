@@ -3,15 +3,96 @@ const Booking = require('../models/Booking');
 const AppError = require('../utils/AppError');
 const { CO2_KG_PER_KM, ESTIMATED_SOLO_COST_PER_KM } = require('./dashboardController');
 
+function escapeRegex(value) {
+  return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function buildDateRange(dateStr, timeStr) {
+  if (!dateStr && !timeStr) {
+    return { $gte: new Date() };
+  }
+
+  if (dateStr) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+      throw new AppError('Travel Date must be in YYYY-MM-DD format.', 400, 'INVALID_DATE');
+    }
+
+    const [year, month, day] = dateStr.split('-').map(Number);
+    const startOfDay = new Date(year, month - 1, day, 0, 0, 0, 0);
+    const endOfDay = new Date(year, month - 1, day, 23, 59, 59, 999);
+
+    if (Number.isNaN(startOfDay.getTime())) {
+      throw new AppError('Please select a valid Travel Date.', 400, 'INVALID_DATE');
+    }
+
+    if (timeStr) {
+      if (!/^\d{2}:\d{2}$/.test(timeStr)) {
+        throw new AppError('Travel Time must be in HH:MM format.', 400, 'INVALID_TIME');
+      }
+      const [hours, minutes] = timeStr.split(':').map(Number);
+      const requested = new Date(year, month - 1, day, hours, minutes, 0, 0);
+      // Match rides departing within 30 min prior up to end of the selected day
+      const windowStart = new Date(Math.max(startOfDay.getTime(), requested.getTime() - 30 * 60 * 1000));
+      return { $gte: windowStart, $lte: endOfDay };
+    }
+
+    return { $gte: startOfDay, $lte: endOfDay };
+  }
+
+  return { $gte: new Date() };
+}
+
 async function listRides(req, res) {
   const rides = await Ride.find({
     status: { $ne: 'cancelled' },
-    departureAt: { $gte: new Date() }
+    departureAt: { $gte: new Date() },
+    seatsAvailable: { $gte: 1 }
   })
     .sort({ departureAt: 1 })
     .lean();
 
   res.json(rides);
+}
+
+async function searchRides(req, res) {
+  const from = String(req.query.from || '').trim();
+  const to = String(req.query.to || '').trim();
+  const date = String(req.query.date || '').trim();
+  const time = String(req.query.time || '').trim();
+  const seatsParam = req.query.seats !== undefined && req.query.seats !== ''
+    ? Number(req.query.seats)
+    : 1;
+
+  if (!Number.isInteger(seatsParam) || seatsParam < 1 || seatsParam > 8) {
+    throw new AppError('Requested seats must be a whole number between 1 and 8.', 400, 'INVALID_SEATS');
+  }
+
+  const filter = {
+    status: { $ne: 'cancelled' },
+    seatsAvailable: { $gte: seatsParam },
+    departureAt: buildDateRange(date, time)
+  };
+
+  if (from) {
+    filter.origin = { $regex: escapeRegex(from), $options: 'i' };
+  }
+  if (to) {
+    filter.destination = { $regex: escapeRegex(to), $options: 'i' };
+  }
+
+  const rides = await Ride.find(filter).sort({ departureAt: 1 }).lean();
+
+  return res.json({
+    count: rides.length,
+    filters: {
+      from: from || null,
+      to: to || null,
+      date: date || null,
+      time: time || null,
+      seats: seatsParam
+    },
+    rides
+  });
 }
 
 async function listMyRides(req, res) {
@@ -37,9 +118,11 @@ async function createRide(req, res) {
   const departureAt = new Date(req.body.departureAt);
   const seatsAvailable = Number(req.body.seatsAvailable);
   const distanceKm = req.body.distanceKm ? Number(req.body.distanceKm) : 8;
-  const costShare = req.body.costShare !== undefined && req.body.costShare !== ''
-    ? Number(req.body.costShare)
-    : 0;
+  const costShare =
+    req.body.costShare !== undefined && req.body.costShare !== ''
+      ? Number(req.body.costShare)
+      : 0;
+  const vehicleModel = String(req.body.vehicleModel || '').trim();
 
   if (!origin || !destination) {
     throw new AppError('Starting point and destination are required.', 400, 'INVALID_ROUTE');
@@ -64,6 +147,7 @@ async function createRide(req, res) {
     seatsAvailable,
     distanceKm,
     costShare,
+    vehicleModel: vehicleModel || 'Campus Compact Sedan',
     driverName: req.user.fullName,
     driver: req.user._id
   });
@@ -137,6 +221,7 @@ async function deleteRide(req, res) {
 
 module.exports = {
   listRides,
+  searchRides,
   listMyRides,
   listMyBookings,
   createRide,

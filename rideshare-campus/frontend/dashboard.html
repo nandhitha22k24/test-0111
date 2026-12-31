@@ -44,22 +44,22 @@
           <span>Dashboard</span>
         </button>
 
-        <button class="sidebar-item" type="button" data-view="find-ride">
+        <a class="sidebar-item" href="/find-ride">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="11" cy="11" r="7" />
             <path d="m20 20-3.5-3.5" />
           </svg>
           <span>Find a Ride</span>
-        </button>
+        </a>
 
-        <button class="sidebar-item" type="button" data-view="offer-ride">
+        <a class="sidebar-item" href="/offer-ride">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M14 16H9m10 0h3v-3.15a1 1 0 0 0-.84-.99L16 11l-2.7-3.6a1 1 0 0 0-.8-.4H5.24a2 2 0 0 0-1.8 1.1l-.8 1.63A6 6 0 0 0 2 12.42V16h2" />
             <circle cx="6.5" cy="16.5" r="2.5" />
             <circle cx="16.5" cy="16.5" r="2.5" />
           </svg>
           <span>Offer a Ride</span>
-        </button>
+        </a>
 
         <button class="sidebar-item" type="button" data-view="my-bookings">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -72,13 +72,13 @@
 
         <span class="nav-section-label">Experience</span>
 
-        <button class="sidebar-item" type="button" data-view="live-tracking">
+        <a class="sidebar-item" href="/live-tracking">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M12 21s7-5.8 7-11a7 7 0 1 0-14 0c0 5.2 7 11 7 11Z" />
             <circle cx="12" cy="10" r="2.5" />
           </svg>
           <span>Live Tracking</span>
-        </button>
+        </a>
 
         <button class="sidebar-item" type="button" data-view="chat-notifications">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -190,8 +190,68 @@
             </div>
 
             <div class="welcome-actions">
-              <button class="btn btn-white" type="button" data-goto="find-ride">Find a Ride</button>
-              <button class="btn btn-ghost-light" type="button" data-goto="offer-ride">Offer a Ride</button>
+              <a class="btn btn-white" href="/find-ride">Find a Ride</a>
+              <a class="btn btn-ghost-light" href="/offer-ride">Offer a Ride</a>
+            </div>
+          </div>
+
+          <!-- Three Attractive Quick Action Buttons -->
+          <div class="quick-actions-section" aria-label="Quick actions">
+            <div class="quick-actions-grid">
+              <a class="quick-action-btn find" href="/find-ride">
+                <span class="qa-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="7" />
+                    <path d="m20 20-3.5-3.5" />
+                  </svg>
+                </span>
+                <span class="qa-copy">
+                  <strong>Find a Ride</strong>
+                  <span>Search matching campus trips</span>
+                </span>
+                <span class="qa-arrow" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 12h14M13 6l6 6-6 6" />
+                  </svg>
+                </span>
+              </a>
+
+              <a class="quick-action-btn offer" href="/offer-ride">
+                <span class="qa-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 16H9m10 0h3v-3.15a1 1 0 0 0-.84-.99L16 11l-2.7-3.6a1 1 0 0 0-.8-.4H5.24a2 2 0 0 0-1.8 1.1l-.8 1.63A6 6 0 0 0 2 12.42V16h2" />
+                    <circle cx="6.5" cy="16.5" r="2.5" />
+                    <circle cx="16.5" cy="16.5" r="2.5" />
+                  </svg>
+                </span>
+                <span class="qa-copy">
+                  <strong>Offer a Ride</strong>
+                  <span>Share open seats &amp; split fuel</span>
+                </span>
+                <span class="qa-arrow" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 12h14M13 6l6 6-6 6" />
+                  </svg>
+                </span>
+              </a>
+
+              <a class="quick-action-btn track" href="/live-tracking">
+                <span class="qa-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 21s7-5.8 7-11a7 7 0 1 0-14 0c0 5.2 7 11 7 11Z" />
+                    <circle cx="12" cy="10" r="2.5" />
+                  </svg>
+                </span>
+                <span class="qa-copy">
+                  <strong>Live Tracking</strong>
+                  <span>Follow active routes &amp; ETAs</span>
+                </span>
+                <span class="qa-arrow" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 12h14M13 6l6 6-6 6" />
+                  </svg>
+                </span>
+              </a>
             </div>
           </div>
 
@@ -287,7 +347,7 @@
                   <h3>Upcoming Campus Rides</h3>
                   <p class="panel-sub">Latest rides shared across your university community.</p>
                 </div>
-                <button class="btn btn-outline btn-sm" type="button" data-goto="find-ride">View All</button>
+                <a class="btn btn-outline btn-sm" href="/find-ride">View All</a>
               </div>
               <div class="ride-list" id="overview-ride-list">
                 <p class="empty-state">Loading upcoming rides…</p>

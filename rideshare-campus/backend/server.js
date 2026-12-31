@@ -40,9 +40,18 @@ app.use('/api/auth', authRoutes);
 app.use('/api/rides', rideRoutes);
 app.use('/api/dashboard', dashboardRoutes);
 
-// Block direct unauthenticated static access to dashboard.html before express.static serves it
+// Block direct unauthenticated static access to protected pages before express.static serves them
 app.get('/dashboard.html', requirePageAuth, (req, res) => {
   res.sendFile(path.join(frontendDir, 'dashboard.html'));
+});
+app.get('/find-ride.html', requirePageAuth, (req, res) => {
+  res.sendFile(path.join(frontendDir, 'find-ride.html'));
+});
+app.get('/offer-ride.html', requirePageAuth, (req, res) => {
+  res.sendFile(path.join(frontendDir, 'offer-ride.html'));
+});
+app.get('/live-tracking.html', requirePageAuth, (req, res) => {
+  res.sendFile(path.join(frontendDir, 'live-tracking.html'));
 });
 
 // Static assets & public frontend pages
@@ -61,9 +70,21 @@ app.get('/register', (req, res) => {
   res.sendFile(path.join(frontendDir, 'register.html'));
 });
 
-// Protected campus dashboard route
+// Protected campus pages
 app.get('/dashboard', requirePageAuth, (req, res) => {
   res.sendFile(path.join(frontendDir, 'dashboard.html'));
+});
+
+app.get('/find-ride', requirePageAuth, (req, res) => {
+  res.sendFile(path.join(frontendDir, 'find-ride.html'));
+});
+
+app.get('/offer-ride', requirePageAuth, (req, res) => {
+  res.sendFile(path.join(frontendDir, 'offer-ride.html'));
+});
+
+app.get('/live-tracking', requirePageAuth, (req, res) => {
+  res.sendFile(path.join(frontendDir, 'live-tracking.html'));
 });
 
 // Handle unknown API endpoints cleanly

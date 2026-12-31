@@ -578,6 +578,116 @@
   color: var(--navy-800);
 }
 
+/* Quick Action Buttons Grid */
+.quick-actions-section {
+  margin-bottom: 26px;
+}
+
+.quick-actions-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.quick-action-btn {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 22px;
+  border-radius: 18px;
+  text-decoration: none;
+  color: var(--white);
+  box-shadow: var(--shadow-sm);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.quick-action-btn::after {
+  content: '';
+  position: absolute;
+  top: -36px;
+  right: -36px;
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.11);
+  pointer-events: none;
+}
+
+.quick-action-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-lg);
+}
+
+.quick-action-btn.find {
+  background: linear-gradient(135deg, #1d4ed8 0%, #3b82f6 100%);
+}
+
+.quick-action-btn.offer {
+  background: linear-gradient(135deg, #091833 0%, #163b73 100%);
+}
+
+.quick-action-btn.track {
+  background: linear-gradient(135deg, #0369a1 0%, #0ea5e9 100%);
+}
+
+.qa-icon {
+  width: 50px;
+  height: 50px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(6px);
+  flex-shrink: 0;
+}
+
+.qa-icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+.qa-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.qa-copy strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.06rem;
+  font-weight: 800;
+  margin-bottom: 3px;
+}
+
+.qa-copy span {
+  display: block;
+  font-size: 0.81rem;
+  color: rgba(255, 255, 255, 0.86);
+}
+
+.qa-arrow {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.16);
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
+.quick-action-btn:hover .qa-arrow {
+  transform: translateX(3px);
+}
+
+.qa-arrow svg {
+  width: 17px;
+  height: 17px;
+}
+
 /* Content Panels */
 .panel-grid-2 {
   display: grid;
@@ -852,6 +962,10 @@
 @media (max-width: 1180px) {
   .stats-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .quick-actions-grid {
+    grid-template-columns: 1fr;
   }
 
   .panel-grid-2 {

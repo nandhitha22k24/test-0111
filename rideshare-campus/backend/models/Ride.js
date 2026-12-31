@@ -16,7 +16,8 @@ const rideSchema = new mongoose.Schema(
     },
     departureAt: {
       type: Date,
-      required: [true, 'Departure date and time are required.']
+      required: [true, 'Departure date and time are required.'],
+      index: true
     },
     seatsAvailable: {
       type: Number,
@@ -47,6 +48,28 @@ const rideSchema = new mongoose.Schema(
       maxlength: 80,
       default: 'Campus Driver'
     },
+    driverAvatar: {
+      type: String,
+      trim: true,
+      default: ''
+    },
+    driverRating: {
+      type: Number,
+      min: 1,
+      max: 5,
+      default: 4.8
+    },
+    driverTrips: {
+      type: Number,
+      min: 0,
+      default: 12
+    },
+    vehicleModel: {
+      type: String,
+      trim: true,
+      maxlength: 80,
+      default: 'Campus Compact Sedan'
+    },
     driver: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
@@ -55,5 +78,7 @@ const rideSchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
+
+rideSchema.index({ origin: 1, destination: 1, departureAt: 1 });
 
 module.exports = mongoose.model('Ride', rideSchema);
