@@ -61,6 +61,11 @@ const userSchema = new mongoose.Schema(
       maxlength: 80,
       default: 'Student'
     },
+    profilePicture: {
+      type: String,
+      trim: true,
+      default: ''
+    },
     role: {
       type: String,
       enum: ['student', 'faculty', 'admin'],

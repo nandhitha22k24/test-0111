@@ -14,6 +14,8 @@ const dashboardRoutes = require('./routes/dashboardRoutes');
 const chatRoutes = require('./routes/chatRoutes');
 const notificationRoutes = require('./routes/notificationRoutes');
 const walletRoutes = require('./routes/walletRoutes');
+const reviewRoutes = require('./routes/reviewRoutes');
+const adminRoutes = require('./routes/adminRoutes');
 const { requirePageAuth } = require('./middleware/authMiddleware');
 const { securityHeaders } = require('./middleware/security');
 const errorHandler = require('./middleware/errorHandler');
@@ -47,6 +49,8 @@ app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/chat', chatRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/wallet', walletRoutes);
+app.use('/api/reviews', reviewRoutes);
+app.use('/api/admin', adminRoutes);
 
 // Block direct unauthenticated static access to protected pages before express.static serves them
 app.get('/dashboard.html', requirePageAuth, (req, res) => {
@@ -72,6 +76,15 @@ app.get('/wallet.html', requirePageAuth, (req, res) => {
 });
 app.get('/safety-center.html', requirePageAuth, (req, res) => {
   res.sendFile(path.join(frontendDir, 'safety-center.html'));
+});
+app.get('/reviews.html', requirePageAuth, (req, res) => {
+  res.sendFile(path.join(frontendDir, 'reviews.html'));
+});
+app.get('/profile.html', requirePageAuth, (req, res) => {
+  res.sendFile(path.join(frontendDir, 'profile.html'));
+});
+app.get('/admin.html', requirePageAuth, (req, res) => {
+  res.sendFile(path.join(frontendDir, 'admin.html'));
 });
 
 // Static assets & public frontend pages
@@ -121,6 +134,18 @@ app.get('/wallet', requirePageAuth, (req, res) => {
 
 app.get('/safety-center', requirePageAuth, (req, res) => {
   res.sendFile(path.join(frontendDir, 'safety-center.html'));
+});
+
+app.get('/reviews', requirePageAuth, (req, res) => {
+  res.sendFile(path.join(frontendDir, 'reviews.html'));
+});
+
+app.get('/profile', requirePageAuth, (req, res) => {
+  res.sendFile(path.join(frontendDir, 'profile.html'));
+});
+
+app.get('/admin', requirePageAuth, (req, res) => {
+  res.sendFile(path.join(frontendDir, 'admin.html'));
 });
 
 // Handle unknown API endpoints cleanly

@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f2a56" />
+    <title>My Profile — RideShare Campus</title>
+    <link rel="icon" type="image/svg+xml" href="/assets/logo.svg" />
+    <link rel="stylesheet" href="/css/styles.css" />
+    <link rel="stylesheet" href="/css/dashboard.css" />
+    <link rel="stylesheet" href="/css/wallet.css" />
+    <link rel="stylesheet" href="/css/safety.css" />
+    <script type="module" src="/js/profile.js"></script>
+  </head>
+  <body class="dash-body">
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <a class="brand" href="/">
+          <img class="brand-logo" src="/assets/logo.svg" alt="RideShare Campus" width="38" height="38" />
+          <span class="brand-text">
+            <span class="brand-title">RideShare <span>Campus</span></span>
+            <span class="brand-sub">Student Portal</span>
+          </span>
+        </a>
+        <button class="sidebar-close" id="sidebar-close" type="button" aria-label="Close">×</button>
+      </div>
+      <nav class="sidebar-nav">
+        <span class="nav-section-label">Main</span>
+        <a class="sidebar-item" href="/dashboard"><span>Dashboard</span></a>
+        <a class="sidebar-item" href="/find-ride"><span>Find a Ride</span></a>
+        <a class="sidebar-item" href="/offer-ride"><span>Offer a Ride</span></a>
+        <a class="sidebar-item" href="/my-bookings"><span>My Bookings</span></a>
+        <span class="nav-section-label">Experience</span>
+        <a class="sidebar-item" href="/live-tracking"><span>Live Tracking</span></a>
+        <a class="sidebar-item" href="/wallet"><span>Wallet</span></a>
+        <span class="nav-section-label">Trust &amp; Account</span>
+        <a class="sidebar-item" href="/safety-center"><span>Safety Center</span></a>
+        <a class="sidebar-item" href="/reviews"><span>Ratings &amp; Reviews</span></a>
+        <a class="sidebar-item active" href="/profile" aria-current="page"><span>My Profile</span></a>
+        <a class="sidebar-item" href="/admin"><span>Admin Dashboard</span></a>
+      </nav>
+      <div class="sidebar-footer">
+        <button class="sidebar-item logout-item" id="sidebar-logout" type="button"><span>Logout</span></button>
+      </div>
+    </aside>
+
+    <div class="dash-shell">
+      <header class="dash-topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu-btn" id="mobile-menu-btn" type="button" aria-label="Menu">☰</button>
+          <h1 class="topbar-title">My Profile</h1>
+        </div>
+        <div class="topbar-right">
+          <div id="notif-mount"></div>
+          <div class="topbar-user">
+            <span class="user-avatar" id="topbar-avatar">RS</span>
+            <span class="topbar-user-info">
+              <strong id="topbar-name">Student</strong>
+              <span id="topbar-college">Campus</span>
+            </span>
+          </div>
+        </div>
+      </header>
+
+      <main class="dash-content">
+        <div class="alert" id="profile-alert" role="status" hidden style="margin-bottom: 18px;">
+          <span id="profile-alert-text"></span>
+        </div>
+
+        <!-- Profile Header Banner -->
+        <section class="welcome-banner">
+          <div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap;">
+            <div id="profile-avatar-wrap" style="width:76px;height:76px;border-radius:50%;overflow:hidden;border:3px solid rgba(255,255,255,0.6);display:grid;place-items:center;background:#1d4ed8;font-size:1.8rem;font-weight:800;">RS</div>
+            <div>
+              <span class="status-badge pending" id="profile-verify-badge">Pending Verification</span>
+              <h2 id="profile-full-name" style="margin:8px 0 4px;">Student</h2>
+              <p id="profile-email" style="margin:0;color:#dbeafe;">student@college.edu</p>
+            </div>
+          </div>
+          <a class="btn btn-white" href="/safety-center">Verification Center</a>
+        </section>
+
+        <!-- Summary Cards -->
+        <section class="stats-grid">
+          <article class="stat-card blue">
+            <span class="stat-label">Total Rides</span>
+            <div class="stat-value" id="p-total-rides">0</div>
+          </article>
+          <article class="stat-card indigo">
+            <span class="stat-label">Total Money Saved</span>
+            <div class="stat-value" id="p-money-saved">$0.00</div>
+          </article>
+          <article class="stat-card green">
+            <span class="stat-label">CO₂ Reduced</span>
+            <div class="stat-value" id="p-co2">0.0 kg</div>
+          </article>
+          <article class="stat-card navy">
+            <span class="stat-label">Fuel Cost-Share Earned</span>
+            <div class="stat-value" id="p-fuel">$0.00</div>
+          </article>
+        </section>
+
+        <!-- Edit Profile Form -->
+        <section class="panel-card" style="max-width: 680px;">
+          <div class="panel-head">
+            <div>
+              <h3>Edit Profile</h3>
+              <p class="panel-sub">Update your display name, department, or profile picture URL.</p>
+            </div>
+          </div>
+          <form id="edit-profile-form" style="display:grid;gap:14px;">
+            <div>
+              <label class="form-label" for="edit-fullName">Full Name</label>
+              <input class="dash-input" id="edit-fullName" name="fullName" type="text" required />
+            </div>
+            <div>
+              <label class="form-label" for="edit-department">Department</label>
+              <input class="dash-input" id="edit-department" name="department" type="text" />
+            </div>
+            <div>
+              <label class="form-label" for="edit-avatar">Profile Picture URL (Optional)</label>
+              <input class="dash-input" id="edit-avatar" name="profilePicture" type="url" placeholder="https://example.com/photo.jpg" />
+            </div>
+            <div>
+              <button class="btn btn-primary" id="save-profile-btn" type="submit">Save Profile Changes</button>
+            </div>
+          </form>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>

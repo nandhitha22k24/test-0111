@@ -499,6 +499,34 @@ async function confirmVerification(req, res) {
   });
 }
 
+async function updateProfile(req, res) {
+  const fullName = String(req.body.fullName || '').trim().replace(/\s+/g, ' ');
+  const department = String(req.body.department || '').trim();
+  const profilePicture = String(req.body.profilePicture || '').trim();
+
+  if (fullName.length < 2 || fullName.length > 80 || !FULL_NAME_PATTERN.test(fullName)) {
+    throw new AppError('Please enter a valid full name (2–80 letters).', 400, 'INVALID_FULL_NAME');
+  }
+
+  const user = await User.findById(req.user._id);
+  if (!user) {
+    throw new AppError('User account not found.', 404, 'USER_NOT_FOUND');
+  }
+
+  user.fullName = fullName;
+  if (department) user.department = department.slice(0, 80);
+  if (profilePicture && !/^https?:\/\//i.test(profilePicture)) {
+    throw new AppError('Profile picture URL must start with http:// or https://.', 400, 'INVALID_URL');
+  }
+  user.profilePicture = profilePicture;
+  await user.save();
+
+  return res.json({
+    message: 'Profile updated successfully!',
+    user: user.toJSON()
+  });
+}
+
 module.exports = {
   register,
   login,
@@ -511,5 +539,6 @@ module.exports = {
   getMe,
   getAuthConfig,
   requestVerification,
-  confirmVerification
+  confirmVerification,
+  updateProfile
 };
