@@ -1,9 +1,14 @@
-import { apiRequest, getStoredUser, hydrateNavAuth, initMobileNav } from './api.js';
+import {
+  apiRequest,
+  clearSession,
+  hydrateNavAuth,
+  initMobileNav,
+  performLogout,
+  saveSession
+} from './api.js';
 
 initMobileNav();
-hydrateNavAuth();
 
-const user = getStoredUser();
 const welcomeTitle = document.querySelector('#welcome-title');
 const welcomeSubtitle = document.querySelector('#welcome-subtitle');
 const rideList = document.querySelector('#ride-list');
@@ -12,12 +17,9 @@ const rideForm = document.querySelector('#offer-ride-form');
 const rideSubmit = document.querySelector('#ride-submit');
 const rideAlert = document.querySelector('#ride-alert');
 const rideAlertText = document.querySelector('#ride-alert-text');
+const logoutAllBtn = document.querySelector('#logout-all-btn');
 
-if (user?.fullName) {
-  welcomeTitle.textContent = `Welcome, ${user.fullName.split(' ')[0]}!`;
-  const idPart = user.studentId ? `ID: ${user.studentId} · ` : '';
-  welcomeSubtitle.textContent = `${idPart}${user.email} · Share Ride. Save Cost. Go Together.`;
-}
+let currentUser = null;
 
 function showAlert(message, type = 'success') {
   rideAlert.className = `alert alert-${type}`;
@@ -39,6 +41,9 @@ function createRideCard(ride) {
   const card = document.createElement('article');
   card.className = 'ride-item';
 
+  const headerRow = document.createElement('div');
+  headerRow.className = 'ride-header-row';
+
   const route = document.createElement('p');
   route.className = 'ride-route';
   const origin = document.createElement('span');
@@ -49,6 +54,29 @@ function createRideCard(ride) {
   const destination = document.createElement('span');
   destination.textContent = ride.destination;
   route.append(origin, arrow, destination);
+  headerRow.append(route);
+
+  const isOwner =
+    currentUser && ride.driver && String(ride.driver) === String(currentUser.id);
+  const isAdmin = currentUser?.role === 'admin';
+  if (isOwner || isAdmin) {
+    const deleteBtn = document.createElement('button');
+    deleteBtn.type = 'button';
+    deleteBtn.className = 'ride-delete-btn';
+    deleteBtn.textContent = 'Remove';
+    deleteBtn.addEventListener('click', async () => {
+      try {
+        await apiRequest(`/api/rides/${encodeURIComponent(ride._id)}`, {
+          method: 'DELETE'
+        });
+        showAlert('Ride removed.', 'info');
+        await loadRides();
+      } catch (error) {
+        showAlert(error.message, 'error');
+      }
+    });
+    headerRow.append(deleteBtn);
+  }
 
   const meta = document.createElement('div');
   meta.className = 'ride-meta';
@@ -60,8 +88,30 @@ function createRideCard(ride) {
   driver.textContent = `Driver: ${ride.driverName || 'Campus Driver'}`;
   meta.append(departure, seats, driver);
 
-  card.append(route, meta);
+  card.append(headerRow, meta);
   return card;
+}
+
+async function verifyActiveSession() {
+  try {
+    const data = await apiRequest('/api/auth/me');
+    currentUser = data.user;
+    saveSession({ user: data.user }, true);
+    hydrateNavAuth();
+
+    welcomeTitle.textContent = `Welcome, ${currentUser.fullName.split(' ')[0]}!`;
+    const idPart = currentUser.studentId ? `ID: ${currentUser.studentId} · ` : '';
+    welcomeSubtitle.textContent = `${idPart}${currentUser.email} · Share Ride. Save Cost. Go Together.`;
+    return true;
+  } catch (error) {
+    if (error.status === 401) {
+      clearSession();
+      window.location.href = '/login?next=/dashboard';
+      return false;
+    }
+    showAlert('Could not verify your session right now. Please try again.', 'error');
+    return false;
+  }
 }
 
 async function loadRides() {
@@ -79,7 +129,7 @@ async function loadRides() {
     }
 
     rideList.append(...rides.map(createRideCard));
-  } catch (error) {
+  } catch {
     rideCount.textContent = 'Offline';
     const empty = document.createElement('p');
     empty.className = 'empty-state';
@@ -87,6 +137,10 @@ async function loadRides() {
     rideList.replaceChildren(empty);
   }
 }
+
+logoutAllBtn?.addEventListener('click', () => {
+  performLogout(true);
+});
 
 rideForm.addEventListener('submit', async (event) => {
   event.preventDefault();
@@ -111,10 +165,20 @@ rideForm.addEventListener('submit', async (event) => {
     showAlert('Your campus ride has been posted!', 'success');
     await loadRides();
   } catch (error) {
+    if (error.status === 401) {
+      clearSession();
+      window.location.href = '/login?next=/dashboard';
+      return;
+    }
     showAlert(error.message, 'error');
   } finally {
     rideSubmit.disabled = false;
   }
 });
 
-loadRides();
+(async () => {
+  const ok = await verifyActiveSession();
+  if (ok) {
+    await loadRides();
+  }
+})();

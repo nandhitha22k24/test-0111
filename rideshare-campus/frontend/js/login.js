@@ -21,6 +21,15 @@ const formAlertText = document.querySelector('#form-alert-text');
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 let authConfig = { googleEnabled: false, googleClientId: null, allowedEmailDomains: [] };
 
+function getSafeRedirectTarget() {
+  const params = new URLSearchParams(window.location.search);
+  const next = params.get('next') || '/dashboard';
+  if (next.startsWith('/') && !next.startsWith('//')) {
+    return next;
+  }
+  return '/dashboard';
+}
+
 // Redirect already-logged-in users to dashboard if desired.
 if (getStoredUser()) {
   showAlert('You are already signed in. Log in to switch accounts or visit Find Rides.', 'info');
@@ -225,8 +234,8 @@ form.addEventListener('submit', async (event) => {
     saveSession(data, rememberInput.checked);
     showAlert(`Welcome back, ${data.user.fullName}! Redirecting to campus rides…`, 'success');
     setTimeout(() => {
-      window.location.href = '/dashboard';
-    }, 600);
+      window.location.href = getSafeRedirectTarget();
+    }, 500);
   } catch (error) {
     showAlert(error.message, 'error');
     setLoading(false);

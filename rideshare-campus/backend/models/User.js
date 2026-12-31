@@ -42,6 +42,9 @@ const userSchema = new mongoose.Schema(
       type: String,
       select: false
     },
+    passwordChangedAt: {
+      type: Date
+    },
     authProvider: {
       type: String,
       enum: ['local', 'google'],
@@ -49,18 +52,33 @@ const userSchema = new mongoose.Schema(
     },
     googleId: {
       type: String,
-      trim: true
+      trim: true,
+      select: false
     },
     department: {
       type: String,
       trim: true,
       maxlength: 80,
-      default: 'Campus Member'
+      default: 'Student'
     },
     role: {
       type: String,
       enum: ['student', 'faculty', 'admin'],
       default: 'student'
+    },
+    isActive: {
+      type: Boolean,
+      default: true
+    },
+    failedLoginAttempts: {
+      type: Number,
+      default: 0,
+      select: false
+    },
+    lockUntil: {
+      type: Date,
+      default: null,
+      select: false
     },
     lastLoginAt: {
       type: Date
@@ -79,6 +97,10 @@ userSchema.virtual('initials').get(function getInitials() {
     .join('');
 });
 
+userSchema.virtual('isLocked').get(function isLocked() {
+  return Boolean(this.lockUntil && this.lockUntil.getTime() > Date.now());
+});
+
 userSchema.set('toJSON', {
   virtuals: true,
   transform(doc, ret) {
@@ -86,6 +108,10 @@ userSchema.set('toJSON', {
     delete ret._id;
     delete ret.__v;
     delete ret.passwordHash;
+    delete ret.googleId;
+    delete ret.failedLoginAttempts;
+    delete ret.lockUntil;
+    delete ret.isLocked;
     return ret;
   }
 });

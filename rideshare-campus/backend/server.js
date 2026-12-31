@@ -2,17 +2,22 @@ require('dotenv').config();
 
 const express = require('express');
 const cors = require('cors');
+const mongoose = require('mongoose');
 const path = require('path');
 const config = require('./config/env');
 const { connectToDatabase, getDatabaseStatus } = require('./config/db');
 const authRoutes = require('./routes/authRoutes');
 const rideRoutes = require('./routes/rideRoutes');
+const { requirePageAuth } = require('./middleware/authMiddleware');
+const { securityHeaders } = require('./middleware/security');
 const errorHandler = require('./middleware/errorHandler');
 
 const app = express();
 const frontendDir = path.resolve(__dirname, '../frontend');
 const assetsDir = path.resolve(__dirname, '../public/assets');
 
+app.set('trust proxy', 1);
+app.use(securityHeaders);
 app.use(
   cors({
     origin: config.clientOrigin || true,
@@ -20,7 +25,7 @@ app.use(
   })
 );
 app.use(express.json({ limit: '1mb' }));
-app.use(express.urlencoded({ extended: true }));
+app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 
 // API routes
 app.get('/api/health', (req, res) => {
@@ -33,7 +38,12 @@ app.get('/api/health', (req, res) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/rides', rideRoutes);
 
-// Static assets & frontend pages
+// Block direct unauthenticated static access to dashboard.html before express.static serves it
+app.get('/dashboard.html', requirePageAuth, (req, res) => {
+  res.sendFile(path.join(frontendDir, 'dashboard.html'));
+});
+
+// Static assets & public frontend pages
 app.use('/assets', express.static(assetsDir));
 app.use(express.static(frontendDir));
 
@@ -49,21 +59,27 @@ app.get('/register', (req, res) => {
   res.sendFile(path.join(frontendDir, 'register.html'));
 });
 
-app.get('/dashboard', (req, res) => {
+// Protected campus dashboard route
+app.get('/dashboard', requirePageAuth, (req, res) => {
   res.sendFile(path.join(frontendDir, 'dashboard.html'));
 });
 
 // Handle unknown API endpoints cleanly
 app.use('/api', (req, res) => {
-  res.status(404).json({ error: 'API endpoint not found.' });
+  res.status(404).json({
+    error: 'API endpoint not found.',
+    code: 'NOT_FOUND'
+  });
 });
 
 app.use(errorHandler);
 
+let server;
+
 async function startServer() {
   try {
     await connectToDatabase();
-    app.listen(config.port, () => {
+    server = app.listen(config.port, () => {
       console.log(`RideShare Campus is running at http://localhost:${config.port}`);
     });
   } catch (error) {
@@ -72,4 +88,20 @@ async function startServer() {
   }
 }
 
-startServer();
+async function shutdown(signal) {
+  console.log(`\n${signal} received. Shutting down gracefully...`);
+  if (server) {
+    await new Promise((resolve) => server.close(resolve));
+  }
+  await mongoose.connection.close();
+  process.exit(0);
+}
+
+process.on('SIGINT', () => shutdown('SIGINT'));
+process.on('SIGTERM', () => shutdown('SIGTERM'));
+
+if (require.main === module) {
+  startServer();
+}
+
+module.exports = app;

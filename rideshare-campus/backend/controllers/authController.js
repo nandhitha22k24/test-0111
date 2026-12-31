@@ -1,25 +1,18 @@
+const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const config = require('../config/env');
 const User = require('../models/User');
+const Session = require('../models/Session');
+const AppError = require('../utils/AppError');
+const { COOKIE_NAME, getCookieOptions } = require('../middleware/security');
+const { extractToken } = require('../middleware/authMiddleware');
 
 const FULL_NAME_PATTERN = /^[A-Za-z][A-Za-z\s'.-]{1,79}$/;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const STUDENT_ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9/-]{3,23}$/;
 const STRONG_PASSWORD_PATTERN = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,72}$/;
-
-function signToken(user) {
-  return jwt.sign(
-    {
-      sub: user._id.toString(),
-      email: user.email,
-      studentId: user.studentId || undefined,
-      role: user.role
-    },
-    config.jwtSecret,
-    { expiresIn: config.jwtExpiresIn }
-  );
-}
+const BCRYPT_SALT_ROUNDS = 12;
 
 function getEmailDomain(email) {
   const parts = String(email || '').trim().toLowerCase().split('@');
@@ -27,19 +20,13 @@ function getEmailDomain(email) {
 }
 
 function isAllowedCollegeEmail(email) {
-  if (!EMAIL_PATTERN.test(email)) {
-    return false;
-  }
+  if (!EMAIL_PATTERN.test(email)) return false;
   const domain = getEmailDomain(email);
-  if (!domain) {
-    return false;
-  }
-  if (config.allowedEmailDomains.length === 0) {
-    return true;
-  }
+  if (!domain) return false;
+  if (config.allowedEmailDomains.length === 0) return true;
+
   return config.allowedEmailDomains.some((allowed) => {
     const clean = allowed.toLowerCase().replace(/^\.+/, '');
-    // Match exact domain (e.g., college.edu) or valid subdomain (e.g., cs.college.edu / mit.edu / iitb.ac.in)
     return domain === clean || domain.endsWith(`.${clean}`);
   });
 }
@@ -52,6 +39,43 @@ function formatDomainHint() {
   return `Only authorized college email domains are allowed (${labels.join(', ')}).`;
 }
 
+async function createSessionAndToken(user, req, res) {
+  const jti = crypto.randomUUID();
+  const expiresAt = new Date(Date.now() + config.jwtMaxAgeMs);
+
+  const session = await Session.create({
+    jti,
+    user: user._id,
+    userAgent: String(req.headers['user-agent'] || 'Unknown device').slice(0, 300),
+    ipAddress: String(req.ip || req.socket?.remoteAddress || 'unknown').slice(0, 64),
+    expiresAt
+  });
+
+  const token = jwt.sign(
+    {
+      sub: user._id.toString(),
+      jti,
+      email: user.email,
+      studentId: user.studentId || undefined,
+      role: user.role
+    },
+    config.jwtSecret,
+    { algorithm: 'HS256', expiresIn: config.jwtExpiresIn }
+  );
+
+  res.cookie(COOKIE_NAME, token, getCookieOptions(config.jwtMaxAgeMs, config.isProduction));
+  return { token, session, expiresAt };
+}
+
+function clearAuthCookie(res) {
+  res.clearCookie(COOKIE_NAME, {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: config.isProduction,
+    path: '/'
+  });
+}
+
 async function register(req, res) {
   const fullName = String(req.body.fullName || '').trim().replace(/\s+/g, ' ');
   const email = String(req.body.email || '').trim().toLowerCase();
@@ -62,34 +86,39 @@ async function register(req, res) {
   const department = String(req.body.department || '').trim();
 
   if (fullName.length < 2 || fullName.length > 80 || !FULL_NAME_PATTERN.test(fullName)) {
-    return res.status(400).json({
-      error: 'Please enter a valid full name (2–80 characters, letters only).'
-    });
+    throw new AppError(
+      'Please enter a valid full name (2–80 characters, letters only).',
+      400,
+      'INVALID_FULL_NAME'
+    );
   }
 
   if (!EMAIL_PATTERN.test(email)) {
-    return res.status(400).json({ error: 'Please enter a valid College Email address.' });
+    throw new AppError('Please enter a valid College Email address.', 400, 'INVALID_EMAIL');
   }
 
   if (!isAllowedCollegeEmail(email)) {
-    return res.status(403).json({ error: formatDomainHint() });
+    throw new AppError(formatDomainHint(), 403, 'UNAUTHORIZED_DOMAIN');
   }
 
   if (!STUDENT_ID_PATTERN.test(studentId)) {
-    return res.status(400).json({
-      error: 'Student ID must be 4–24 characters using letters, numbers, hyphens (-), or slashes (/).'
-    });
+    throw new AppError(
+      'Student ID must be 4–24 characters using letters, numbers, hyphens (-), or slashes (/).',
+      400,
+      'INVALID_STUDENT_ID'
+    );
   }
 
   if (!STRONG_PASSWORD_PATTERN.test(password)) {
-    return res.status(400).json({
-      error:
-        'Password must be 8–72 characters and include uppercase, lowercase, a number, and a special character.'
-    });
+    throw new AppError(
+      'Password must be 8–72 characters and include uppercase, lowercase, a number, and a special character.',
+      400,
+      'WEAK_PASSWORD'
+    );
   }
 
   if (password !== confirmPassword) {
-    return res.status(400).json({ error: 'Password and Confirm Password do not match.' });
+    throw new AppError('Password and Confirm Password do not match.', 400, 'PASSWORD_MISMATCH');
   }
 
   const [existingEmail, existingStudentId] = await Promise.all([
@@ -98,18 +127,22 @@ async function register(req, res) {
   ]);
 
   if (existingEmail) {
-    return res.status(409).json({
-      error: 'An account with this college email already exists. Please log in.'
-    });
+    throw new AppError(
+      'An account with this college email already exists. Please log in.',
+      409,
+      'DUPLICATE_EMAIL'
+    );
   }
 
   if (existingStudentId) {
-    return res.status(409).json({
-      error: 'This Student ID is already registered. Please log in or verify your ID.'
-    });
+    throw new AppError(
+      'This Student ID is already registered. Please log in or verify your ID.',
+      409,
+      'DUPLICATE_STUDENT_ID'
+    );
   }
 
-  const passwordHash = await bcrypt.hash(password, 12);
+  const passwordHash = await bcrypt.hash(password, BCRYPT_SALT_ROUNDS);
   const user = await User.create({
     fullName,
     email,
@@ -122,10 +155,11 @@ async function register(req, res) {
     lastLoginAt: new Date()
   });
 
-  const token = signToken(user);
+  const { token, expiresAt } = await createSessionAndToken(user, req, res);
   return res.status(201).json({
     message: 'Student registration successful.',
     token,
+    expiresAt,
     user: user.toJSON()
   });
 }
@@ -135,40 +169,68 @@ async function login(req, res) {
   const password = String(req.body.password || '');
 
   if (!EMAIL_PATTERN.test(email)) {
-    return res.status(400).json({ error: 'Please enter a valid college email address.' });
+    throw new AppError('Please enter a valid college email address.', 400, 'INVALID_EMAIL');
   }
 
   if (!isAllowedCollegeEmail(email)) {
-    return res.status(403).json({ error: formatDomainHint() });
+    throw new AppError(formatDomainHint(), 403, 'UNAUTHORIZED_DOMAIN');
   }
 
   if (!password) {
-    return res.status(400).json({ error: 'Please enter your password.' });
+    throw new AppError('Please enter your password.', 400, 'PASSWORD_REQUIRED');
   }
 
-  const user = await User.findOne({ email }).select('+passwordHash');
-  if (!user) {
-    return res.status(401).json({ error: 'Invalid college email or password.' });
+  const user = await User.findOne({ email }).select('+passwordHash +failedLoginAttempts +lockUntil');
+  if (!user || user.isActive === false) {
+    throw new AppError('Invalid college email or password.', 401, 'INVALID_CREDENTIALS');
+  }
+
+  // Enforce brute-force lockout if active
+  if (user.lockUntil && user.lockUntil.getTime() > Date.now()) {
+    const minutesLeft = Math.ceil((user.lockUntil.getTime() - Date.now()) / 60000);
+    throw new AppError(
+      `Account temporarily locked due to repeated failed attempts. Try again in ${minutesLeft} minute${minutesLeft === 1 ? '' : 's'}.`,
+      423,
+      'ACCOUNT_LOCKED'
+    );
   }
 
   if (user.authProvider === 'google' && !user.passwordHash) {
-    return res.status(401).json({
-      error: 'This account uses Google Sign-In. Please click "Continue with Google".'
-    });
+    throw new AppError(
+      'This account uses Google Sign-In. Please click "Continue with Google".',
+      401,
+      'USE_GOOGLE_AUTH'
+    );
   }
 
   const matches = await bcrypt.compare(password, user.passwordHash || '');
   if (!matches) {
-    return res.status(401).json({ error: 'Invalid college email or password.' });
+    const attempts = (user.failedLoginAttempts || 0) + 1;
+    user.failedLoginAttempts = attempts;
+    if (attempts >= config.maxFailedLoginAttempts) {
+      user.lockUntil = new Date(Date.now() + config.accountLockMinutes * 60 * 1000);
+      await user.save();
+      throw new AppError(
+        `Too many failed login attempts. Your account is locked for ${config.accountLockMinutes} minutes.`,
+        423,
+        'ACCOUNT_LOCKED'
+      );
+    }
+    await user.save();
+    throw new AppError('Invalid college email or password.', 401, 'INVALID_CREDENTIALS');
   }
 
+  // Reset lockout counters on success
+  user.failedLoginAttempts = 0;
+  user.lockUntil = null;
   user.lastLoginAt = new Date();
   await user.save();
 
-  const token = signToken(user);
+  const { token, expiresAt } = await createSessionAndToken(user, req, res);
   return res.json({
     message: 'Login successful.',
     token,
+    expiresAt,
     user: user.toJSON()
   });
 }
@@ -177,31 +239,32 @@ async function googleAuth(req, res) {
   const credential = req.body.credential;
 
   if (!config.googleClientId) {
-    return res.status(501).json({
-      error:
-        'Google Sign-In is ready to activate. Set GOOGLE_CLIENT_ID in your .env file to enable live Google OAuth.'
-    });
+    throw new AppError(
+      'Google Sign-In is ready to activate. Set GOOGLE_CLIENT_ID in your .env file to enable live Google OAuth.',
+      501,
+      'GOOGLE_NOT_CONFIGURED'
+    );
   }
 
   if (!credential) {
-    return res.status(400).json({ error: 'Missing Google sign-in credential.' });
+    throw new AppError('Missing Google sign-in credential.', 400, 'MISSING_CREDENTIAL');
   }
 
   const verifyRes = await fetch(
     `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`
   );
   if (!verifyRes.ok) {
-    return res.status(401).json({ error: 'Could not verify Google account token.' });
+    throw new AppError('Could not verify Google account token.', 401, 'GOOGLE_VERIFY_FAILED');
   }
 
   const profile = await verifyRes.json();
   if (profile.aud !== config.googleClientId || profile.email_verified !== 'true') {
-    return res.status(401).json({ error: 'Google account verification failed.' });
+    throw new AppError('Google account verification failed.', 401, 'GOOGLE_VERIFY_FAILED');
   }
 
   const email = String(profile.email || '').trim().toLowerCase();
   if (!isAllowedCollegeEmail(email)) {
-    return res.status(403).json({ error: formatDomainHint() });
+    throw new AppError(formatDomainHint(), 403, 'UNAUTHORIZED_DOMAIN');
   }
 
   let user = await User.findOne({ email });
@@ -212,11 +275,14 @@ async function googleAuth(req, res) {
       emailDomain: getEmailDomain(email),
       authProvider: 'google',
       googleId: profile.sub,
-      department: 'Campus Member',
+      department: 'Student',
       role: 'student',
       lastLoginAt: new Date()
     });
   } else {
+    if (user.isActive === false) {
+      throw new AppError('This account has been deactivated.', 403, 'ACCOUNT_INACTIVE');
+    }
     user.lastLoginAt = new Date();
     if (!user.googleId) {
       user.googleId = profile.sub;
@@ -224,16 +290,142 @@ async function googleAuth(req, res) {
     await user.save();
   }
 
-  const token = signToken(user);
+  const { token, expiresAt } = await createSessionAndToken(user, req, res);
   return res.json({
     message: 'Signed in with Google.',
     token,
+    expiresAt,
     user: user.toJSON()
   });
 }
 
+async function logout(req, res) {
+  try {
+    const token = extractToken(req);
+    if (token) {
+      const payload = jwt.verify(token, config.jwtSecret, {
+        algorithms: ['HS256'],
+        ignoreExpiration: true
+      });
+      if (payload?.jti) {
+        await Session.updateOne(
+          { jti: payload.jti, revokedAt: null },
+          { $set: { revokedAt: new Date() } }
+        );
+      }
+    }
+  } catch {
+    // Still clear cookie even if token is malformed/expired.
+  }
+
+  clearAuthCookie(res);
+  return res.json({ message: 'Logged out successfully.' });
+}
+
+async function logoutAll(req, res) {
+  await Session.updateMany(
+    { user: req.user._id, revokedAt: null },
+    { $set: { revokedAt: new Date() } }
+  );
+  clearAuthCookie(res);
+  return res.json({ message: 'Signed out from all devices successfully.' });
+}
+
+async function refreshSession(req, res) {
+  // Revoke previous token/session (rotation) and issue a fresh one
+  await Session.updateOne(
+    { jti: req.session.jti, revokedAt: null },
+    { $set: { revokedAt: new Date() } }
+  );
+  const { token, expiresAt } = await createSessionAndToken(req.user, req, res);
+  return res.json({
+    message: 'Session refreshed.',
+    token,
+    expiresAt,
+    user: req.user.toJSON()
+  });
+}
+
+async function getSessions(req, res) {
+  const sessions = await Session.find({
+    user: req.user._id,
+    revokedAt: null,
+    expiresAt: { $gt: new Date() }
+  }).sort({ createdAt: -1 });
+
+  return res.json({
+    sessions: sessions.map((session) => ({
+      ...session.toJSON(),
+      current: session.jti === req.session.jti
+    }))
+  });
+}
+
+async function changePassword(req, res) {
+  const currentPassword = String(req.body.currentPassword || '');
+  const newPassword = String(req.body.newPassword || '');
+  const confirmPassword =
+    req.body.confirmPassword !== undefined ? String(req.body.confirmPassword) : newPassword;
+
+  if (!currentPassword) {
+    throw new AppError('Please enter your current password.', 400, 'CURRENT_PASSWORD_REQUIRED');
+  }
+
+  if (!STRONG_PASSWORD_PATTERN.test(newPassword)) {
+    throw new AppError(
+      'New password must be 8–72 characters and include uppercase, lowercase, a number, and a special character.',
+      400,
+      'WEAK_PASSWORD'
+    );
+  }
+
+  if (newPassword !== confirmPassword) {
+    throw new AppError('New password and confirmation do not match.', 400, 'PASSWORD_MISMATCH');
+  }
+
+  const user = await User.findById(req.user._id).select('+passwordHash');
+  if (!user || !user.passwordHash) {
+    throw new AppError('Password change is not available for Google-only accounts.', 400, 'NO_LOCAL_PASSWORD');
+  }
+
+  const matches = await bcrypt.compare(currentPassword, user.passwordHash);
+  if (!matches) {
+    throw new AppError('Current password is incorrect.', 401, 'INVALID_CURRENT_PASSWORD');
+  }
+
+  const sameAsOld = await bcrypt.compare(newPassword, user.passwordHash);
+  if (sameAsOld) {
+    throw new AppError('New password must be different from your current password.', 400, 'PASSWORD_REUSED');
+  }
+
+  user.passwordHash = await bcrypt.hash(newPassword, BCRYPT_SALT_ROUNDS);
+  user.passwordChangedAt = new Date();
+  await user.save();
+
+  // Revoke all other active sessions so compromised devices are signed out
+  await Session.updateMany(
+    { user: user._id, jti: { $ne: req.session.jti }, revokedAt: null },
+    { $set: { revokedAt: new Date() } }
+  );
+
+  // Issue a fresh rotated token matching the new passwordChangedAt timestamp
+  const { token, expiresAt } = await createSessionAndToken(user, req, res);
+  return res.json({
+    message: 'Password updated successfully. Other devices have been signed out.',
+    token,
+    expiresAt
+  });
+}
+
 async function getMe(req, res) {
-  return res.json({ user: req.user.toJSON() });
+  return res.json({
+    user: req.user.toJSON(),
+    session: {
+      id: req.session._id,
+      expiresAt: req.session.expiresAt,
+      createdAt: req.session.createdAt
+    }
+  });
 }
 
 async function getAuthConfig(req, res) {
@@ -244,15 +436,15 @@ async function getAuthConfig(req, res) {
   });
 }
 
-function logout(req, res) {
-  return res.json({ message: 'Logged out successfully.' });
-}
-
 module.exports = {
   register,
   login,
   googleAuth,
+  logout,
+  logoutAll,
+  refreshSession,
+  getSessions,
+  changePassword,
   getMe,
-  getAuthConfig,
-  logout
+  getAuthConfig
 };

@@ -1,9 +1,4 @@
-const TOKEN_KEY = 'rideshare_campus_token';
 const USER_KEY = 'rideshare_campus_user';
-
-export function getToken() {
-  return localStorage.getItem(TOKEN_KEY) || sessionStorage.getItem(TOKEN_KEY) || null;
-}
 
 export function getStoredUser() {
   const raw = localStorage.getItem(USER_KEY) || sessionStorage.getItem(USER_KEY);
@@ -15,18 +10,22 @@ export function getStoredUser() {
   }
 }
 
-export function saveSession({ token, user }, remember = true) {
+// Auth token is stored in an HttpOnly cookie set by the backend (immune to XSS).
+// Only non-sensitive user display metadata is cached client-side for the navbar.
+export function saveSession({ user }, remember = true) {
   clearSession();
   const storage = remember ? localStorage : sessionStorage;
-  if (token) storage.setItem(TOKEN_KEY, token);
-  if (user) storage.setItem(USER_KEY, JSON.stringify(user));
+  if (user) {
+    storage.setItem(USER_KEY, JSON.stringify(user));
+  }
 }
 
 export function clearSession() {
-  localStorage.removeItem(TOKEN_KEY);
   localStorage.removeItem(USER_KEY);
-  sessionStorage.removeItem(TOKEN_KEY);
   sessionStorage.removeItem(USER_KEY);
+  // Clean up any legacy token keys
+  localStorage.removeItem('rideshare_campus_token');
+  sessionStorage.removeItem('rideshare_campus_token');
 }
 
 export function getInitials(name = 'RS') {
@@ -39,17 +38,13 @@ export function getInitials(name = 'RS') {
 }
 
 export async function apiRequest(path, options = {}) {
-  const token = getToken();
   const headers = {
     'Content-Type': 'application/json',
     ...(options.headers || {})
   };
 
-  if (token) {
-    headers.Authorization = `Bearer ${token}`;
-  }
-
   const response = await fetch(path, {
+    credentials: 'include',
     ...options,
     headers
   });
@@ -64,11 +59,24 @@ export async function apiRequest(path, options = {}) {
   if (!response.ok) {
     const error = new Error(data.error || 'Request failed. Please try again.');
     error.status = response.status;
+    error.code = data.code;
     error.data = data;
     throw error;
   }
 
   return data;
+}
+
+export async function performLogout(allDevices = false) {
+  try {
+    await apiRequest(allDevices ? '/api/auth/logout-all' : '/api/auth/logout', {
+      method: 'POST'
+    });
+  } catch {
+    // Clear local metadata even if server session is already gone.
+  }
+  clearSession();
+  window.location.href = '/login';
 }
 
 export function initMobileNav() {
@@ -113,15 +121,7 @@ export function hydrateNavAuth() {
   logoutBtn.type = 'button';
   logoutBtn.className = 'btn btn-outline btn-sm';
   logoutBtn.textContent = 'Log out';
-  logoutBtn.addEventListener('click', async () => {
-    try {
-      await apiRequest('/api/auth/logout', { method: 'POST' });
-    } catch {
-      // Ignore network errors during logout.
-    }
-    clearSession();
-    window.location.href = '/';
-  });
+  logoutBtn.addEventListener('click', () => performLogout(false));
 
   actions.append(chip, logoutBtn);
 }

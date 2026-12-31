@@ -31,6 +31,35 @@
   font-size: 0.94rem;
 }
 
+.banner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.ride-header-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ride-delete-btn {
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--danger-border);
+  background: var(--danger-bg);
+  color: var(--danger);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ride-delete-btn:hover {
+  background: #ffe4e6;
+}
+
 .dashboard-grid {
   display: grid;
   grid-template-columns: minmax(310px, 0.88fr) minmax(360px, 1.12fr);

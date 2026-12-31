@@ -1,9 +1,15 @@
 const express = require('express');
-const { createRide, listRides } = require('../controllers/rideController');
-const { optionalAuth } = require('../middleware/authMiddleware');
+const { createRide, deleteRide, listMyRides, listRides } = require('../controllers/rideController');
+const { requireAuth } = require('../middleware/authMiddleware');
 
 const router = express.Router();
 
-router.route('/').get(listRides).post(optionalAuth, createRide);
+// Public ride listing
+router.get('/', listRides);
+
+// Protected ride routes
+router.get('/mine', requireAuth, listMyRides);
+router.post('/', requireAuth, createRide);
+router.delete('/:id', requireAuth, deleteRide);
 
 module.exports = router;
