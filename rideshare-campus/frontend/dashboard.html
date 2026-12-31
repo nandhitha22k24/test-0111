@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f2a56" />
+    <meta name="description" content="Find and offer shared rides on RideShare Campus." />
+    <title>Campus Rides — RideShare Campus</title>
+    <link rel="icon" type="image/svg+xml" href="/assets/logo.svg" />
+    <link rel="stylesheet" href="/css/styles.css" />
+    <link rel="stylesheet" href="/css/auth.css" />
+    <link rel="stylesheet" href="/css/dashboard.css" />
+    <script type="module" src="/js/dashboard.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container nav-inner">
+        <a class="brand" href="/" aria-label="RideShare Campus home">
+          <img class="brand-logo" src="/assets/logo.svg" alt="RideShare Campus logo" width="42" height="42" />
+          <span class="brand-text">
+            <span class="brand-title">RideShare <span>Campus</span></span>
+            <span class="brand-sub">College Carpooling</span>
+          </span>
+        </a>
+
+        <button
+          class="nav-toggle"
+          id="nav-toggle"
+          type="button"
+          aria-label="Toggle navigation menu"
+          aria-expanded="false"
+          aria-controls="nav-menu"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+        </button>
+
+        <div class="nav-menu" id="nav-menu">
+          <nav class="nav-links" aria-label="Main navigation">
+            <a class="nav-link" href="/">Home</a>
+            <a class="nav-link" href="/#features">Features</a>
+            <a class="nav-link active" href="/dashboard">Find Rides</a>
+          </nav>
+
+          <div class="nav-actions" id="nav-actions">
+            <a class="btn btn-outline btn-sm" href="/login">Login</a>
+            <a class="btn btn-primary btn-sm" href="/register">Register</a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="container dashboard-main">
+      <section class="dashboard-banner">
+        <div>
+          <h1 id="welcome-title">Campus Rides Board</h1>
+          <p id="welcome-subtitle">Share Ride. Save Cost. Go Together. Browse upcoming rides or offer open seats.</p>
+        </div>
+        <a class="btn btn-white" href="#offer-ride">Post a Ride</a>
+      </section>
+
+      <section class="dashboard-grid">
+        <div class="panel-card" id="offer-ride">
+          <h2>Offer a Ride</h2>
+          <p class="panel-sub">Driving to or from campus? Share your empty seats.</p>
+
+          <div class="alert" id="ride-alert" role="status" hidden style="margin-bottom: 14px;">
+            <span id="ride-alert-text"></span>
+          </div>
+
+          <form class="ride-form" id="offer-ride-form">
+            <div class="form-group">
+              <label class="form-label" for="origin">Starting Point</label>
+              <input class="form-input no-right-pad" style="padding-left: 14px;" id="origin" name="origin" placeholder="e.g., North Hostel Gate" maxlength="120" required />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="destination">Destination</label>
+              <input class="form-input no-right-pad" style="padding-left: 14px;" id="destination" name="destination" placeholder="e.g., Engineering Block" maxlength="120" required />
+            </div>
+
+            <div class="ride-row-2">
+              <div class="form-group">
+                <label class="form-label" for="departureAt">Date &amp; Time</label>
+                <input class="form-input no-right-pad" style="padding-left: 14px;" id="departureAt" name="departureAt" type="datetime-local" required />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="seatsAvailable">Open Seats</label>
+                <input class="form-input no-right-pad" style="padding-left: 14px;" id="seatsAvailable" name="seatsAvailable" type="number" min="1" max="8" value="3" required />
+              </div>
+            </div>
+
+            <button class="btn btn-primary auth-submit" type="submit" id="ride-submit">Post Ride</button>
+          </form>
+        </div>
+
+        <div class="panel-card">
+          <div class="rides-header">
+            <div>
+              <h2>Upcoming Rides</h2>
+              <p class="panel-sub" style="margin-bottom: 0;">Live trips posted by your campus community.</p>
+            </div>
+            <span class="pill-badge" id="ride-count">Loading…</span>
+          </div>
+
+          <div class="ride-list" id="ride-list" aria-live="polite">
+            <p class="empty-state">Finding upcoming campus rides…</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="auth-simple-footer">
+      © 2026 RideShare Campus · Share Ride. Save Cost. Go Together.
+    </footer>
+  </body>
+</html>

@@ -1,7 +1,28 @@
+import { apiRequest, getStoredUser, hydrateNavAuth, initMobileNav } from './api.js';
+
+initMobileNav();
+hydrateNavAuth();
+
+const user = getStoredUser();
+const welcomeTitle = document.querySelector('#welcome-title');
+const welcomeSubtitle = document.querySelector('#welcome-subtitle');
 const rideList = document.querySelector('#ride-list');
 const rideCount = document.querySelector('#ride-count');
-const rideForm = document.querySelector('.ride-form');
-const formMessage = document.querySelector('#form-message');
+const rideForm = document.querySelector('#offer-ride-form');
+const rideSubmit = document.querySelector('#ride-submit');
+const rideAlert = document.querySelector('#ride-alert');
+const rideAlertText = document.querySelector('#ride-alert-text');
+
+if (user?.fullName) {
+  welcomeTitle.textContent = `Welcome, ${user.fullName.split(' ')[0]}!`;
+  welcomeSubtitle.textContent = `${user.email} · Share Ride. Save Cost. Go Together.`;
+}
+
+function showAlert(message, type = 'success') {
+  rideAlert.className = `alert alert-${type}`;
+  rideAlertText.textContent = message;
+  rideAlert.hidden = false;
+}
 
 function formatDeparture(value) {
   return new Intl.DateTimeFormat(undefined, {
@@ -22,8 +43,7 @@ function createRideCard(ride) {
   const origin = document.createElement('span');
   origin.textContent = ride.origin;
   const arrow = document.createElement('span');
-  arrow.className = 'route-arrow';
-  arrow.setAttribute('aria-hidden', 'true');
+  arrow.className = 'arrow';
   arrow.textContent = '→';
   const destination = document.createElement('span');
   destination.textContent = ride.destination;
@@ -35,7 +55,9 @@ function createRideCard(ride) {
   departure.textContent = formatDeparture(ride.departureAt);
   const seats = document.createElement('span');
   seats.textContent = `${ride.seatsAvailable} ${ride.seatsAvailable === 1 ? 'seat' : 'seats'} open`;
-  meta.append(departure, seats);
+  const driver = document.createElement('span');
+  driver.textContent = `Driver: ${ride.driverName || 'Campus Driver'}`;
+  meta.append(departure, seats, driver);
 
   card.append(route, meta);
   return card;
@@ -43,70 +65,54 @@ function createRideCard(ride) {
 
 async function loadRides() {
   try {
-    const response = await fetch('/api/rides');
-    if (!response.ok) {
-      throw new Error('Could not load rides.');
-    }
-
-    const rides = await response.json();
+    const rides = await apiRequest('/api/rides');
     rideCount.textContent = `${rides.length} ${rides.length === 1 ? 'ride' : 'rides'}`;
     rideList.replaceChildren();
 
     if (rides.length === 0) {
       const empty = document.createElement('p');
       empty.className = 'empty-state';
-      empty.textContent = 'No rides posted yet. Be the first to share a trip.';
+      empty.textContent = 'No upcoming rides yet. Be the first to share a ride with campus!';
       rideList.append(empty);
       return;
     }
 
     rideList.append(...rides.map(createRideCard));
   } catch (error) {
-    rideCount.textContent = 'Unavailable';
+    rideCount.textContent = 'Offline';
     const empty = document.createElement('p');
     empty.className = 'empty-state';
-    empty.textContent = 'Rides could not be loaded. Check that the server and database are running.';
+    empty.textContent = 'Unable to load rides right now. Check that the backend server and MongoDB are running.';
     rideList.replaceChildren(empty);
   }
 }
 
 rideForm.addEventListener('submit', async (event) => {
   event.preventDefault();
-  formMessage.textContent = '';
-  formMessage.classList.remove('error');
-
-  const submitButton = rideForm.querySelector('button[type="submit"]');
-  submitButton.disabled = true;
+  rideAlert.hidden = true;
+  rideSubmit.disabled = true;
 
   const formData = new FormData(rideForm);
-  const ride = {
-    origin: formData.get('origin').trim(),
-    destination: formData.get('destination').trim(),
+  const payload = {
+    origin: String(formData.get('origin') || '').trim(),
+    destination: String(formData.get('destination') || '').trim(),
     departureAt: new Date(formData.get('departureAt')).toISOString(),
     seatsAvailable: Number(formData.get('seatsAvailable'))
   };
 
   try {
-    const response = await fetch('/api/rides', {
+    await apiRequest('/api/rides', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(ride)
+      body: JSON.stringify(payload)
     });
-    const result = await response.json();
-
-    if (!response.ok) {
-      throw new Error(result.error || 'Could not post this ride.');
-    }
-
     rideForm.reset();
-    rideForm.elements.seatsAvailable.value = 2;
-    formMessage.textContent = 'Your ride is posted.';
+    rideForm.elements.seatsAvailable.value = 3;
+    showAlert('Your campus ride has been posted!', 'success');
     await loadRides();
   } catch (error) {
-    formMessage.textContent = error.message;
-    formMessage.classList.add('error');
+    showAlert(error.message, 'error');
   } finally {
-    submitButton.disabled = false;
+    rideSubmit.disabled = false;
   }
 });
 

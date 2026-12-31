@@ -1,0 +1,149 @@
+/* Dashboard Page — RideShare Campus */
+
+.dashboard-main {
+  padding: 36px 0 72px;
+}
+
+.dashboard-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding: 32px 34px;
+  border-radius: var(--radius-xl);
+  background: linear-gradient(120deg, var(--navy-950) 0%, var(--navy-900) 60%, var(--navy-700) 100%);
+  color: var(--white);
+  box-shadow: var(--shadow-md);
+  margin-bottom: 30px;
+}
+
+.dashboard-banner h1 {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 2.5vw, 2rem);
+  font-weight: 800;
+}
+
+.dashboard-banner p {
+  margin: 0;
+  color: #cfe0f6;
+  font-size: 0.94rem;
+}
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: minmax(310px, 0.88fr) minmax(360px, 1.12fr);
+  gap: 28px;
+  align-items: start;
+}
+
+.panel-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  box-shadow: var(--shadow-sm);
+}
+
+.panel-card h2 {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: var(--navy-900);
+}
+
+.panel-sub {
+  margin: 0 0 20px;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+
+.ride-form {
+  display: grid;
+  gap: 15px;
+}
+
+.ride-row-2 {
+  display: grid;
+  grid-template-columns: 1.4fr 0.8fr;
+  gap: 12px;
+}
+
+.rides-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.ride-list {
+  display: grid;
+  gap: 14px;
+}
+
+.ride-item {
+  padding: 18px 20px;
+  border-radius: 15px;
+  border: 1px solid var(--border);
+  background: #fbfdff;
+  transition: border-color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.ride-item:hover {
+  border-color: var(--blue-200);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+}
+
+.ride-route {
+  margin: 0 0 10px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--navy-900);
+}
+
+.ride-route .arrow {
+  color: var(--blue-600);
+}
+
+.ride-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  font-size: 0.84rem;
+  color: var(--text-body);
+}
+
+.empty-state {
+  padding: 36px 24px;
+  border-radius: 15px;
+  border: 1.5px dashed var(--border-strong);
+  background: var(--ice-bg);
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.92rem;
+}
+
+@media (max-width: 900px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .ride-row-2 {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-banner {
+    padding: 24px 22px;
+  }
+}

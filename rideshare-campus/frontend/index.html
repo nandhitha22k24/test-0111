@@ -3,146 +3,321 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#f3f7fc" />
-    <meta name="description" content="Find and share rides with your campus community." />
-    <title>CampusRide — Go further, together</title>
+    <meta name="theme-color" content="#0f2a56" />
+    <meta
+      name="description"
+      content="RideShare Campus — Share Ride. Save Cost. Go Together. Safe, affordable, and eco-friendly carpooling for college students and staff."
+    />
+    <title>RideShare Campus — Share Ride. Save Cost. Go Together.</title>
+    <link rel="icon" type="image/svg+xml" href="/assets/logo.svg" />
     <link rel="stylesheet" href="/css/styles.css" />
-    <script src="/js/app.js" defer></script>
+    <link rel="stylesheet" href="/css/landing.css" />
+    <script type="module" src="/js/landing.js"></script>
   </head>
   <body>
     <header class="site-header">
-      <a class="brand" href="/" aria-label="CampusRide home">
-        <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none">
-            <path d="M5 14.5 6.7 9a2 2 0 0 1 1.9-1.4h6.8A2 2 0 0 1 17.3 9l1.7 5.5v4H5v-4Z" />
-            <path d="M5.2 14h13.6M8 17h.01M16 17h.01M8 7.6l.8-2.1h6.4l.8 2.1" />
+      <div class="container nav-inner">
+        <a class="brand" href="/" aria-label="RideShare Campus home">
+          <img class="brand-logo" src="/assets/logo.svg" alt="RideShare Campus logo" width="42" height="42" />
+          <span class="brand-text">
+            <span class="brand-title">RideShare <span>Campus</span></span>
+            <span class="brand-sub">College Carpooling</span>
+          </span>
+        </a>
+
+        <button
+          class="nav-toggle"
+          id="nav-toggle"
+          type="button"
+          aria-label="Toggle navigation menu"
+          aria-expanded="false"
+          aria-controls="nav-menu"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M4 7h16M4 12h16M4 17h16" />
           </svg>
-        </span>
-        <span class="brand-name">Campus<span>Ride</span></span>
-      </a>
-      <nav class="main-nav" aria-label="Main navigation">
-        <a class="nav-link active" href="#rides">Find a ride</a>
-        <a class="nav-link" href="#offer-ride">Offer a ride</a>
-      </nav>
-      <a class="campus-badge" href="#rides">
-        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
-          <path d="M10 18s6-5.3 6-10a6 6 0 1 0-12 0c0 4.7 6 10 6 10Z" />
-          <circle cx="10" cy="8" r="2" />
-        </svg>
-        <span>Campus community</span>
-      </a>
+        </button>
+
+        <div class="nav-menu" id="nav-menu">
+          <nav class="nav-links" aria-label="Main navigation">
+            <a class="nav-link active" href="/">Home</a>
+            <a class="nav-link" href="#features">Features</a>
+            <a class="nav-link" href="#how-it-works">How It Works</a>
+            <a class="nav-link" href="/dashboard">Find Rides</a>
+          </nav>
+
+          <div class="nav-actions" id="nav-actions">
+            <a class="btn btn-outline btn-sm" href="/login">Login</a>
+            <a class="btn btn-primary btn-sm" href="/register">Register</a>
+          </div>
+        </div>
+      </div>
     </header>
 
     <main>
-      <section class="hero" aria-labelledby="hero-title">
-        <div class="hero-copy">
-          <p class="hero-kicker"><span class="kicker-dot"></span> YOUR CAMPUS, CONNECTED</p>
-          <h1 id="hero-title">Good journeys<br />start <span>together.</span></h1>
-          <p class="hero-description">Find your seat. Share the drive. Get where you’re going with your campus community.</p>
-          <div class="hero-actions">
-            <a class="button button-light" href="#rides">Explore rides <span aria-hidden="true">→</span></a>
-            <a class="hero-secondary" href="#offer-ride">I have a car <span aria-hidden="true">↗</span></a>
+      <!-- Hero Section with College Campus Background & Car Image -->
+      <section class="hero-section" aria-labelledby="hero-heading">
+        <div class="container hero-grid">
+          <div class="hero-copy">
+            <span class="hero-kicker">
+              <span class="dot" aria-hidden="true"></span>
+              Verified College Community
+            </span>
+
+            <h1 class="hero-title" id="hero-heading">RideShare Campus</h1>
+            <p class="hero-tagline">Share Ride. Save Cost. Go Together.</p>
+            <p class="hero-description">
+              Connect with fellow students and faculty heading your way. Split daily commute costs,
+              cut down campus traffic, and make every trip smarter and greener.
+            </p>
+
+            <div class="hero-actions">
+              <a class="btn btn-blue btn-lg" href="/register">
+                Get Started
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M5 12h14M13 6l6 6-6 6" />
+                </svg>
+              </a>
+              <a class="btn btn-ghost-light btn-lg" href="/login">Login to Campus</a>
+            </div>
+
+            <div class="hero-stats" aria-label="Campus rideshare highlights">
+              <div class="hero-stat">
+                <strong>50%+</strong>
+                <span>Fuel cost saved</span>
+              </div>
+              <div class="hero-stat">
+                <strong>100%</strong>
+                <span>College verified</span>
+              </div>
+              <div class="hero-stat">
+                <strong>Zero</strong>
+                <span>Booking hassle</span>
+              </div>
+            </div>
           </div>
-          <div class="hero-trust">
-            <span class="trust-avatars" aria-hidden="true"><i>J</i><i>A</i><i>M</i></span>
-            <span>Made for students, by students</span>
-          </div>
-        </div>
-        <div class="hero-visual" aria-hidden="true">
-          <svg class="route-art" viewBox="0 0 500 360" fill="none">
-            <path class="map-line" d="M58 67c69 21 71 89 143 84 78-6 69-87 143-75 61 10 55 65 103 89M48 274c59-47 84-48 137-8 56 41 110 35 159-17 42-45 82-41 118-12" />
-            <path class="route-line" d="M95 250c43-75 84-74 130-45 47 30 55-72 118-81 45-6 76 32 91 68" />
-            <circle class="route-point point-start" cx="95" cy="250" r="10" />
-            <circle class="route-point point-end" cx="434" cy="192" r="10" />
-            <circle class="route-point-halo" cx="95" cy="250" r="18" />
-            <circle class="route-point-halo" cx="434" cy="192" r="18" />
-          </svg>
-          <div class="trip-preview">
-            <div class="preview-top">
-              <span class="preview-icon">
-                <svg viewBox="0 0 24 24" fill="none">
-                  <path d="M5 14.5 6.7 9a2 2 0 0 1 1.9-1.4h6.8A2 2 0 0 1 17.3 9l1.7 5.5v4H5v-4ZM5.2 14h13.6M8 17h.01M16 17h.01" />
+
+          <div class="hero-visual">
+            <div class="car-showcase-card">
+              <div class="car-image-wrap">
+                <img
+                  src="/assets/campus-car.jpg"
+                  alt="Modern white electric sedan parked on a sunlit college campus driveway"
+                />
+                <span class="car-status-pill">
+                  <span class="pulse-dot" aria-hidden="true"></span>
+                  Live Campus Rides
+                </span>
+              </div>
+
+              <div class="car-card-footer">
+                <div class="route-mini">
+                  <span class="route-mini-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M12 21s7-5.8 7-11a7 7 0 1 0-14 0c0 5.2 7 11 7 11Z" />
+                      <circle cx="12" cy="10" r="2.5" />
+                    </svg>
+                  </span>
+                  <div>
+                    <strong>North Gate → Main Campus</strong>
+                    <span>Daily Morning Carpool · 8:15 AM</span>
+                  </div>
+                </div>
+                <span class="seat-pill">3 seats left</span>
+              </div>
+            </div>
+
+            <div class="floating-eco-card" aria-hidden="true">
+              <span class="eco-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
+                  <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
                 </svg>
               </span>
-              <span class="preview-label">NEXT CAMPUS RIDE</span>
-              <span class="preview-status">● Today</span>
-            </div>
-            <div class="preview-route">
-              <span class="route-station"><i></i><strong>North Campus</strong></span>
-              <span class="preview-connector"></span>
-              <span class="route-station"><i></i><strong>Downtown</strong></span>
-            </div>
-            <div class="preview-bottom">
-              <span><b>2:30 PM</b><small>Departure</small></span>
-              <span><b>3 seats</b><small>Available</small></span>
-              <span class="preview-avatar">S</span>
+              <div>
+                <strong>Go Green Daily</strong>
+                <span>Lower campus CO₂ together</span>
+              </div>
             </div>
           </div>
-          <div class="floating-note"><span>✦</span> Your seat is waiting</div>
         </div>
-        <div class="hero-decoration" aria-hidden="true"></div>
       </section>
 
-      <section class="content-grid" aria-label="Campus rides">
-        <form class="ride-form card" id="offer-ride">
-          <div class="section-heading">
-            <div>
-              <p class="eyebrow">DRIVING SOMEWHERE?</p>
-              <h2>Offer a ride</h2>
+      <!-- Three Feature Sections -->
+      <section class="features-section" id="features" aria-labelledby="features-heading">
+        <div class="container">
+          <div class="section-header">
+            <span class="pill-badge">Why RideShare Campus</span>
+            <h2 class="section-title" id="features-heading">Built for Everyday Campus Commutes</h2>
+            <p class="section-subtitle">
+              Everything students need to share rides confidently, cut fuel expenses, and protect the campus environment.
+            </p>
+          </div>
+
+          <div class="features-grid">
+            <!-- Feature 1: Carpool Smart -->
+            <article class="feature-card">
+              <div class="feature-icon blue" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 16H9m10 0h3v-3.15a1 1 0 0 0-.84-.99L16 11l-2.7-3.6a1 1 0 0 0-.8-.4H5.24a2 2 0 0 0-1.8 1.1l-.8 1.63A6 6 0 0 0 2 12.42V16h2" />
+                  <circle cx="6.5" cy="16.5" r="2.5" />
+                  <circle cx="16.5" cy="16.5" r="2.5" />
+                </svg>
+              </div>
+              <h3>Carpool Smart</h3>
+              <p>
+                Match quickly with classmates traveling along your route and timetable. Post or join rides in seconds with trusted college email accounts.
+              </p>
+              <span class="feature-tag">
+                Verified campus peers
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M5 12h14M13 6l6 6-6 6" />
+                </svg>
+              </span>
+            </article>
+
+            <!-- Feature 2: Save Fuel -->
+            <article class="feature-card">
+              <div class="feature-icon navy" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="3" y1="22" x2="15" y2="22" />
+                  <line x1="4" y1="9" x2="14" y2="9" />
+                  <path d="M14 22V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v18" />
+                  <path d="M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 2 2a2 2 0 0 0 2-2V9.83a2 2 0 0 0-.59-1.42L18 5" />
+                </svg>
+              </div>
+              <h3>Save Fuel</h3>
+              <p>
+                Split fuel, tolls, and parking costs fairly with fellow riders. Drivers offset daily expenses while passengers commute for a fraction of solo travel.
+              </p>
+              <span class="feature-tag">
+                Transparent cost sharing
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M5 12h14M13 6l6 6-6 6" />
+                </svg>
+              </span>
+            </article>
+
+            <!-- Feature 3: Go Green -->
+            <article class="feature-card eco">
+              <div class="feature-icon green" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
+                  <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
+                </svg>
+              </div>
+              <h3>Go Green</h3>
+              <p>
+                Fewer single-occupancy cars mean cleaner campus air, reduced carbon emissions, and more open parking across every academic block.
+              </p>
+              <span class="feature-tag">
+                Eco-friendly campus travel
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M5 12h14M13 6l6 6-6 6" />
+                </svg>
+              </span>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- How It Works -->
+      <section class="steps-section" id="how-it-works" aria-labelledby="steps-heading">
+        <div class="container">
+          <div class="steps-panel">
+            <div class="section-header" style="margin-bottom: 0;">
+              <span class="pill-badge">Simple 3-Step Flow</span>
+              <h2 class="section-title" id="steps-heading">Start Sharing Rides in Minutes</h2>
+              <p class="section-subtitle">No complicated setup—just sign in with your college email and coordinate your next campus trip.</p>
             </div>
-            <span class="heading-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none"><path d="M5 14.5 6.7 9a2 2 0 0 1 1.9-1.4h6.8A2 2 0 0 1 17.3 9l1.7 5.5v4H5v-4ZM5.2 14h13.6M8 17h.01M16 17h.01" /></svg>
-            </span>
-          </div>
 
-          <label for="origin">Starting point</label>
-          <div class="input-wrap">
-            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 18s6-5.3 6-10a6 6 0 1 0-12 0c0 4.7 6 10 6 10Z" /><circle cx="10" cy="8" r="2" /></svg>
-            <input id="origin" name="origin" placeholder="Where are you leaving from?" maxlength="120" required />
-          </div>
-
-          <label for="destination">Destination</label>
-          <div class="input-wrap">
-            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 18s6-5.3 6-10a6 6 0 1 0-12 0c0 4.7 6 10 6 10Z" /><circle cx="10" cy="8" r="2" /></svg>
-            <input id="destination" name="destination" placeholder="Where are you headed?" maxlength="120" required />
-          </div>
-
-          <div class="form-row">
-            <div>
-              <label for="departureAt">Date &amp; time</label>
-              <div class="input-wrap">
-                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="3" y="5" width="14" height="12" rx="2" /><path d="M6.5 3v4M13.5 3v4M3 9h14" /></svg>
-                <input id="departureAt" name="departureAt" type="datetime-local" required />
+            <div class="steps-grid">
+              <div class="step-item">
+                <div class="step-number">1</div>
+                <h3>Register &amp; Sign In</h3>
+                <p>Create your account using your College Email ID or continue quickly with Google Sign-In.</p>
+              </div>
+              <div class="step-item">
+                <div class="step-number">2</div>
+                <h3>Post or Browse Rides</h3>
+                <p>Drivers list origin, destination, departure time, and open seats. Riders browse matching trips.</p>
+              </div>
+              <div class="step-item">
+                <div class="step-number">3</div>
+                <h3>Ride Together &amp; Save</h3>
+                <p>Share the drive to class, split the cost smoothly, and cut emissions with your campus community.</p>
               </div>
             </div>
-            <div>
-              <label for="seatsAvailable">Open seats</label>
-              <div class="input-wrap">
-                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="6" r="3" /><path d="M4.5 17v-1.5a5.5 5.5 0 0 1 11 0V17h-11Z" /></svg>
-                <input id="seatsAvailable" name="seatsAvailable" type="number" min="1" max="8" value="2" required />
-              </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Bottom Call to Action -->
+      <section class="cta-section">
+        <div class="container">
+          <div class="cta-card">
+            <div class="cta-copy">
+              <h2>Ready for a smarter campus commute?</h2>
+              <p>Join students already using RideShare Campus to share rides, save money, and keep our campus greener.</p>
+            </div>
+            <div class="cta-actions">
+              <a class="btn btn-white btn-lg" href="/register">Create Free Account</a>
+              <a class="btn btn-ghost-light btn-lg" href="/login">Login</a>
             </div>
           </div>
-
-          <button type="submit">Post your ride <span aria-hidden="true">→</span></button>
-          <p class="form-message" id="form-message" role="status"></p>
-        </form>
-
-        <section class="rides-section" id="rides" aria-labelledby="rides-title">
-          <div class="rides-heading">
-            <div>
-              <p class="eyebrow">YOUR COMMUNITY IS MOVING</p>
-              <h2 id="rides-title">Upcoming rides</h2>
-            </div>
-            <span class="ride-count" id="ride-count">Loading…</span>
-          </div>
-          <div class="ride-list" id="ride-list" aria-live="polite">
-            <p class="empty-state">Finding rides near campus…</p>
-          </div>
-        </section>
+        </div>
       </section>
     </main>
 
-    <footer>Made for campus commutes <span aria-hidden="true">·</span> Share the road, share the ride.</footer>
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div class="footer-brand">
+            <a class="brand" href="/">
+              <img class="brand-logo" src="/assets/logo.svg" alt="RideShare Campus logo" width="40" height="40" />
+              <span class="brand-text">
+                <span class="brand-title">RideShare <span>Campus</span></span>
+                <span class="brand-sub">College Carpooling</span>
+              </span>
+            </a>
+            <p class="footer-desc">
+              A modern campus ridesharing platform connecting students and faculty for safer, lower-cost, sustainable commutes.
+            </p>
+          </div>
+
+          <div class="footer-col">
+            <h4>Platform</h4>
+            <ul>
+              <li><a href="/">Home</a></li>
+              <li><a href="#features">Features</a></li>
+              <li><a href="#how-it-works">How It Works</a></li>
+              <li><a href="/dashboard">Find Rides</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-col">
+            <h4>Account</h4>
+            <ul>
+              <li><a href="/login">Login</a></li>
+              <li><a href="/register">Register</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-col">
+            <h4>Pillars</h4>
+            <ul>
+              <li><a href="#features">Carpool Smart</a></li>
+              <li><a href="#features">Save Fuel</a></li>
+              <li><a href="#features">Go Green</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <span>© 2026 RideShare Campus. Built for college communities.</span>
+          <span class="footer-tagline">Share Ride. Save Cost. Go Together.</span>
+        </div>
+      </div>
+    </footer>
   </body>
 </html>

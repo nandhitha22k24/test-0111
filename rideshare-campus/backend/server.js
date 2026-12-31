@@ -1,35 +1,70 @@
 require('dotenv').config();
 
 const express = require('express');
+const cors = require('cors');
 const path = require('path');
-const connectToDatabase = require('./config/db');
+const config = require('./config/env');
+const { connectToDatabase, getDatabaseStatus } = require('./config/db');
+const authRoutes = require('./routes/authRoutes');
 const rideRoutes = require('./routes/rideRoutes');
+const errorHandler = require('./middleware/errorHandler');
 
 const app = express();
-const port = process.env.PORT || 3000;
+const frontendDir = path.resolve(__dirname, '../frontend');
+const assetsDir = path.resolve(__dirname, '../public/assets');
 
-app.use(express.json());
-app.use('/api/rides', rideRoutes);
+app.use(
+  cors({
+    origin: config.clientOrigin || true,
+    credentials: true
+  })
+);
+app.use(express.json({ limit: '1mb' }));
+app.use(express.urlencoded({ extended: true }));
+
+// API routes
 app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok', database: 'connected' });
+  res.json({
+    status: 'ok',
+    service: 'RideShare Campus API',
+    database: getDatabaseStatus()
+  });
 });
-app.use('/assets', express.static(path.resolve(__dirname, '../public/assets')));
-app.use(express.static(path.resolve(__dirname, '../frontend')));
+app.use('/api/auth', authRoutes);
+app.use('/api/rides', rideRoutes);
 
-app.use((err, req, res, next) => {
-  if (err.name === 'ValidationError' || err.name === 'CastError') {
-    return res.status(400).json({ error: err.message });
-  }
+// Static assets & frontend pages
+app.use('/assets', express.static(assetsDir));
+app.use(express.static(frontendDir));
 
-  console.error(err);
-  return res.status(500).json({ error: 'An unexpected server error occurred.' });
+app.get('/', (req, res) => {
+  res.sendFile(path.join(frontendDir, 'index.html'));
 });
+
+app.get('/login', (req, res) => {
+  res.sendFile(path.join(frontendDir, 'login.html'));
+});
+
+app.get('/register', (req, res) => {
+  res.sendFile(path.join(frontendDir, 'register.html'));
+});
+
+app.get('/dashboard', (req, res) => {
+  res.sendFile(path.join(frontendDir, 'dashboard.html'));
+});
+
+// Handle unknown API endpoints cleanly
+app.use('/api', (req, res) => {
+  res.status(404).json({ error: 'API endpoint not found.' });
+});
+
+app.use(errorHandler);
 
 async function startServer() {
   try {
     await connectToDatabase();
-    app.listen(port, () => {
-      console.log(`Rideshare Campus is running at http://localhost:${port}`);
+    app.listen(config.port, () => {
+      console.log(`RideShare Campus is running at http://localhost:${config.port}`);
     });
   } catch (error) {
     console.error(`Server startup failed: ${error.message}`);

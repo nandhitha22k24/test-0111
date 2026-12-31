@@ -13,7 +13,10 @@ async function createRide(req, res) {
     origin: req.body.origin,
     destination: req.body.destination,
     departureAt: req.body.departureAt,
-    seatsAvailable: req.body.seatsAvailable
+    seatsAvailable: Number(req.body.seatsAvailable),
+    costShare: req.body.costShare ? Number(req.body.costShare) : 0,
+    driverName: req.user ? req.user.fullName : (req.body.driverName || 'Campus Driver'),
+    driver: req.user ? req.user._id : undefined
   });
 
   res.status(201).json(ride);
